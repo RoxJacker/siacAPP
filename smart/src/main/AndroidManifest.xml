@@ -1,9 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- ========== PERMISOS NECESARIOS PARA EL GALAXY WATCH 6 ========== -->
+
+    <!-- Permiso para leer sensores de salud (HR, acelerómetro) -->
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
+    <!-- Permiso para acceder al GPS del reloj -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Permiso para vibrar (alertas) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Permiso para mantener el reloj despierto durante monitoreo -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Permiso para ejecutar servicios en segundo plano -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+
+    <!-- Permiso CRÍTICO para comunicación con el teléfono -->
+    <uses-permission android:name="com.google.android.permission.PROVIDE_BACKGROUND" />
+
+    <!-- Declaramos que esta es una app de Wear OS -->
     <uses-feature android:name="android.hardware.type.watch" />
+
+    <!-- Requerimos GPS -->
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="true" />
+
+    <!-- Requerimos sensores de frecuencia cardíaca -->
+    <uses-feature
+        android:name="android.hardware.sensor.heartrate"
+        android:required="true" />
 
     <application
         android:allowBackup="true"
@@ -11,32 +43,51 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault">
-        <uses-library
-            android:name="com.google.android.wearable"
-            android:required="true" />
-        <uses-library
-            android:name="wear-sdk"
-            android:required="false" />
 
-        <!--
-               Set to true if your app is Standalone, that is, it does not require the handheld
-               app to run.
-        -->
+        <!-- ========== ACTIVIDAD PRINCIPAL DEL RELOJ ========== -->
+        <activity
+            android:name=".presentation.MainActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ========== SERVICIO DE ESCUCHA DEL DATA LAYER ========== -->
+        <!-- Este servicio es CRÍTICO: recibe todos los mensajes del teléfono -->
+        <service
+            android:name=".data.datalayer.WearDataListenerService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <!-- Estos filtros le dicen al sistema que este servicio
+                     puede recibir mensajes y datos desde otros dispositivos -->
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+
+                <!-- El data path filter indica qué rutas queremos escuchar.
+                     El asterisco (*) significa "todas las rutas" -->
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/" />
+            </intent-filter>
+        </service>
+
+        <!-- ========== METADATA PARA WEAR OS ========== -->
+        <!-- Esto le dice a Wear OS que somos una app independiente (standalone) -->
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
 
-        <activity
-            android:name=".presentation.MainActivity"
-            android:exported="true"
-            android:taskAffinity=""
-            android:theme="@style/MainActivityTheme.Starting">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+        <!-- Declaramos las capacidades que ofrece nuestra app -->
+        <meta-data
+            android:name="com.google.android.wearable.CAPABILITY_DECLARATION"
+            android:resource="@xml/wear_capabilities" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
     </application>
 
 </manifest>

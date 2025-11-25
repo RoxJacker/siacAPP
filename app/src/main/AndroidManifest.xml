@@ -2,24 +2,153 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- ========== PERMISOS NECESARIOS PARA LA APP MÓVIL ========== -->
+
+    <!-- Internet para conectar con MongoDB Atlas -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Ubicación para mostrar en el mapa -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- SMS para enviar ubicación en emergencias -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- Notificaciones -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Vibración y sonido para alertas -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Mantener la app despierta durante alertas -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Ejecutar servicios en segundo plano -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- Permiso CRÍTICO para comunicación con Wear OS -->
+    <uses-permission android:name="com.google.android.permission.PROVIDE_BACKGROUND" />
+
     <application
+        android:name=".SiacApplication"
         android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SIAC">
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="31">
+
+        <!-- ========== API KEY DE GOOGLE MAPS ========== -->
+        <!-- TODO: Reemplaza con tu API Key real de Google Cloud Console -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="TU_API_KEY_AQUI" />
+
+        <!-- ========== ACTIVIDADES DE LA APP ========== -->
+
+        <!-- Pantalla de Login (primera pantalla al abrir la app) -->
         <activity
-            android:name=".MainActivity"
-            android:exported="true">
+            android:name=".ui.auth.LoginActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Pantalla de Registro -->
+        <activity
+            android:name=".ui.auth.RegisterActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Dashboard (pantalla principal después del login) -->
+        <activity
+            android:name=".ui.dashboard.DashboardActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Mapa en tiempo real -->
+        <activity
+            android:name=".ui.map.MapActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Rutas seguras -->
+        <activity
+            android:name=".ui.routes.SafeRoutesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Configuración de alertas -->
+        <activity
+            android:name=".ui.settings.AlertSettingsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Contactos de emergencia -->
+        <activity
+            android:name=".ui.contacts.EmergencyContactsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Datos médicos -->
+        <activity
+            android:name=".ui.medical.MedicalDataActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Pantalla de alerta (pantalla roja con cuenta regresiva) -->
+        <activity
+            android:name=".ui.alert.AlertActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- Pantalla de emergencia manual -->
+        <activity
+            android:name=".ui.emergency.EmergencyActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- ========== SERVICIO DE ESCUCHA DEL DATA LAYER ========== -->
+        <!-- Este servicio es CRÍTICO: recibe todos los mensajes del reloj -->
+        <service
+            android:name=".data.datalayer.PhoneDataListenerService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <!-- Estos filtros le dicen al sistema que este servicio
+                     puede recibir mensajes y datos desde dispositivos Wear OS -->
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+
+                <!-- Escuchamos todas las rutas -->
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/" />
+            </intent-filter>
+        </service>
+
+        <!-- ========== METADATA PARA WEAR OS ========== -->
+        <!-- Esto le dice al sistema que nuestra app puede comunicarse con relojes -->
+        <meta-data
+            android:name="com.google.android.wearable.CAPABILITY_DECLARATION"
+            android:resource="@xml/phone_capabilities" />
+
     </application>
 
 </manifest>

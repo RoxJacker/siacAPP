@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Este archivo debe ir en: smart/src/main/res/xml/wear_capabilities.xml -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Las capacidades (capabilities) son como etiquetas que anuncian
+        qué servicios ofrece nuestra app. Esto permite que el teléfono
+        descubra automáticamente que hay un reloj con nuestra app instalada.
+
+        Es como poner un letrero que dice "Aquí hay una app SIAC en este reloj"
+    -->
+    <wear-app-capabilities>
+        <!--
+            Esta capacidad identifica nuestra app de reloj.
+            El teléfono buscará dispositivos con esta capacidad cuando
+            quiera enviar datos o comandos.
+        -->
+        <capability name="siac_wear_app">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </capability>
+    </wear-app-capabilities>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Este archivo debe ir en: app/src/main/res/xml/phone_capabilities.xml -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Las capacidades (capabilities) del teléfono.
+        Esto permite que el Galaxy Watch 6 descubra automáticamente
+        que hay un teléfono con nuestra app instalada y pueda
+        enviarle datos de sensores y alertas.
+    -->
+    <wear-app-capabilities>
+        <!--
+            Esta capacidad identifica nuestra app de teléfono.
+            El reloj buscará dispositivos con esta capacidad cuando
+            quiera enviar datos de HR, movimiento, alertas, etc.
+        -->
+        <capability name="siac_phone_app">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </capability>
+    </wear-app-capabilities>
+</resources>
