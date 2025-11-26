@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.roxana.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.roxana.app"
@@ -87,4 +87,10 @@ dependencies {
 
     // Para debugging - Herramientas de desarrollo que solo se incluyen en builds de depuración
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+
+    // ViewModel en Compose
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
 }

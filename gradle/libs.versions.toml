@@ -23,7 +23,7 @@ coreSplashscreen = "1.0.1"
 
 # Nuevas dependencias para tu proyecto SIAC
 # Health Services para leer sensores del Galaxy Watch 6
-healthServicesClient = "1.0.0-beta03"
+healthServicesClient = "1.1.0-alpha03"
 
 # Navegación para Compose (útil para múltiples pantallas en el reloj)
 composeNavigation = "1.3.0"
@@ -41,7 +41,7 @@ coroutinesPlayServices = "1.7.3"
 lifecycle = "2.7.0"
 
 # MongoDB Realm SDK para la base de datos
-realmKotlin = "1.13.0"
+realmKotlin = "2.3.0"
 
 # Retrofit para llamadas HTTP (alternativa/complemento a Realm)
 retrofit = "2.9.0"
