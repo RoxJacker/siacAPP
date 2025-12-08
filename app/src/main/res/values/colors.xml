@@ -1,10 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1976D2</color>
+    <!-- Material Design 3 - Paleta Principal -->
+    <color name="primary">#1E88E5</color>
     <color name="primary_dark">#1565C0</color>
+    <color name="primary_light">#64B5F6</color>
     <color name="accent">#FF4081</color>
-
+    <color name="accent_light">#FF80AB</color>
+    
+    <!-- Colores de fondo modernos -->
+    <color name="background_gradient_start">#F5F7FA</color>
+    <color name="background_gradient_end">#E8EAF6</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F5F5F5</color>
+    
+    <!-- Estados de Salud - Gradientes -->
+    <color name="status_normal_start">#4CAF50</color>
+    <color name="status_normal_end">#81C784</color>
+    <color name="status_leve_start">#FF9800</color>
+    <color name="status_leve_end">#FFB74D</color>
+    <color name="status_critica_start">#F44336</color>
+    <color name="status_critica_end">#EF5350</color>
+    
+    <!-- Colores de HR (Frecuencia Cardíaca) -->
+    <color name="hr_normal">#2196F3</color>
+    <color name="hr_elevated">#FF9800</color>
+    <color name="hr_high">#F44336</color>
+    <color name="hr_inactive">#9E9E9E</color>
+    
     <!-- Bottom Navigation -->
-    <color name="bottom_nav_selected">#1976D2</color>
+    <color name="bottom_nav_selected">#1E88E5</color>
     <color name="bottom_nav_unselected">#757575</color>
+    
+    <!-- Textos -->
+    <color name="text_primary">#000000</color>
+    <color name="text_secondary">#424242</color>
+    <color name="text_hint">#9E9E9E</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_white_secondary">#EEEEEE</color>
+    
+    <!-- Fondos -->
+    <color name="background">#F5F7FA</color>
+    <color name="divider">#E0E0E0</color>
+    
+    <!-- Estados -->
+    <color name="status_critica">#F44336</color>
+    
+    <!-- Sombras y Overlays -->
+    <color name="shadow_light">#10000000</color>
+    <color name="shadow_medium">#30000000</color>
+    <color name="overlay_dark">#80000000</color>
+    
+    <!-- Conexión y Estados -->
+    <color name="connected">#4CAF50</color>
+    <color name="disconnected">#F44336</color>
+    <color name="connecting">#FF9800</color>
 </resources>

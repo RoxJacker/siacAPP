@@ -111,6 +111,7 @@ androidx-lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecy
 
 # MongoDB Realm SDK
 realm-kotlin-library-base = { group = "io.realm.kotlin", name = "library-base", version.ref = "realmKotlin" }
+realm-kotlin-library-sync = { group = "io.realm.kotlin", name = "library-sync", version.ref = "realmKotlin" }
 
 # Retrofit y OkHttp para networking
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }

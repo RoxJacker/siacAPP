@@ -34,7 +34,7 @@ class RegisterActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnVolver.setOnClickListener {
+        binding.tvLogin.setOnClickListener {
             finish()
         }
     }

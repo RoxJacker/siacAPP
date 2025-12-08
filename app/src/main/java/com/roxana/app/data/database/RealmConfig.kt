@@ -8,56 +8,40 @@ import com.roxana.app.data.models.*
 
 /**
  * Configuración centralizada de Realm para la aplicación SIAC.
- *
- * Esta clase es un singleton (solo existe una instancia) que se encarga de
- * inicializar y proporcionar acceso a la base de datos Realm local.
- *
- * Realm trabaja con dos capas:
- * 1. Base de datos local en el dispositivo (funciona sin internet)
- * 2. Sincronización con MongoDB Atlas (cuando hay conexión)
- *
- * Para un prototipo universitario, vamos a usar solo la capa local de Realm
- * sin sincronización automática. Esto simplifica la configuración y es más
- * que suficiente para demostrar todas las funcionalidades. Los datos se guardan
- * localmente y puedes implementar manualmente la sincronización con Atlas
- * mediante llamadas HTTP cuando sea necesario.
+ * Conecta con MongoDB Atlas para sincronización en la nube.
  */
 object RealmConfig {
 
     private const val TAG = "RealmConfig"
 
     /**
+     * Conexión string de MongoDB Atlas
+     */
+    const val MONGODB_URI = "mongodb+srv://Cesar2004:Omar2004@sensordht11.c6kijxx.mongodb.net/?appName=SensorDHT11"
+    const val DATABASE_NAME = "siac"
+    const val COLLECTION_NAME = "user"
+
+    /**
      * Instancia única de Realm que se comparte en toda la aplicación.
-     * Esta variable se inicializa la primera vez que se llama a initialize()
-     * y luego se reutiliza en todas las operaciones de base de datos.
      */
     private var realmInstance: Realm? = null
 
     /**
      * Nombre del archivo de base de datos local.
-     * Realm guarda los datos en un archivo en el almacenamiento interno
-     * del dispositivo. Este archivo está encriptado por defecto para seguridad.
      */
     private const val REALM_DB_NAME = "siac.realm"
 
     /**
      * Versión del esquema de la base de datos.
-     * Si cambias la estructura de tus modelos (agregas o quitas campos),
-     * debes incrementar este número. Realm detectará el cambio y manejará
-     * la migración automáticamente para esquemas simples.
-     *
-     * Para un prototipo, probablemente no necesitarás cambiar esto.
      */
-    private const val SCHEMA_VERSION = 1L
+    private const val SCHEMA_VERSION = 2L
 
     /**
-     * Inicializa Realm con la configuración necesaria.
+     * Inicializa Realm con conexión a MongoDB Atlas.
      *
-     * Esta función debe llamarse UNA SOLA VEZ al inicio de tu aplicación,
-     * típicamente en el método onCreate() de tu clase Application o en
-     * la primera Activity que se ejecuta (probablemente LoginActivity).
+     * Usa modo local (offline-first) para funcionar sin conexión.
      *
-     * @param context Contexto de la aplicación para acceder a recursos del sistema
+     * @param context Contexto de la aplicación
      * @return true si se inicializó correctamente, false si hubo algún error
      */
     fun initialize(context: Context): Boolean {
@@ -68,9 +52,9 @@ object RealmConfig {
                 return true
             }
 
-            Log.d(TAG, "Inicializando Realm...")
+            Log.d(TAG, "Inicializando Realm en modo local...")
 
-            // Configuramos Realm especificando qué modelos de datos vamos a usar
+            // Configuramos Realm en modo LOCAL (sin sincronización por ahora)
             val config = RealmConfiguration.Builder(
                 schema = setOf(
                     User::class,
@@ -80,17 +64,15 @@ object RealmConfig {
                     Event::class
                 )
             )
-                .name(REALM_DB_NAME) // Nombre del archivo de base de datos
-                .schemaVersion(SCHEMA_VERSION) // Versión del esquema
-                .deleteRealmIfMigrationNeeded() // Para desarrollo: si hay conflicto, borra y recrea
-                // IMPORTANTE: En producción quitarías deleteRealmIfMigrationNeeded() y
-                // escribirías lógica de migración apropiada para no perder datos de usuarios
+                .name(REALM_DB_NAME)
+                .schemaVersion(SCHEMA_VERSION)
+                .deleteRealmIfMigrationNeeded() // Para desarrollo
                 .build()
 
             // Abrimos Realm con esta configuración
             realmInstance = Realm.open(config)
 
-            Log.d(TAG, "Realm inicializado exitosamente")
+            Log.d(TAG, "Realm inicializado exitosamente en modo local")
             Log.d(TAG, "Ruta de la base de datos: ${realmInstance?.configuration?.path}")
 
             true

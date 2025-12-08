@@ -2,23 +2,23 @@
 <project version="4">
   <component name="deploymentTargetSelector">
     <selectionStates>
-      <SelectionState runConfigName="app">
+      <SelectionState runConfigName="smart">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-11-25T23:08:24.861742700Z">
+        <DropdownSelection timestamp="2025-11-28T20:29:32.698793100Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=18500bb3" />
+              <DeviceId pluginId="Default" identifier="serial=172.20.10.6:46707;connection=f7733cf0" />
             </handle>
           </Target>
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="smart">
+      <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-11-25T23:39:47.098932100Z">
+        <DropdownSelection timestamp="2025-11-28T20:18:39.498403600Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Default" identifier="serial=192.168.100.21:37701;connection=ab09e38a" />
+              <DeviceId pluginId="Default" identifier="serial=172.20.10.4:34139;connection=b0e4a117" />
             </handle>
           </Target>
         </DropdownSelection>

@@ -73,6 +73,12 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- Pantalla mínima de BPM post-login -->
+        <activity
+            android:name=".ui.bpm.BpmActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- Mapa en tiempo real -->
         <activity
             android:name=".ui.map.MapActivity"

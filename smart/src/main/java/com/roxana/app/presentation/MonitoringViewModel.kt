@@ -35,9 +35,19 @@ class MonitoringViewModel(application: Application) : AndroidViewModel(applicati
                     fatigueLevel = fatigueLevel
                 )
 
-                // Enviar datos al teléfono
-                if (currentState.isMonitoring) {
-                    dataSender.sendCombinedSensorData(hr, currentState.movement, fatigueLevel)
+                        // Enviar datos al teléfono
+                        if (currentState.isMonitoring && hr > 0) {
+                            android.util.Log.d("MonitoringViewModel", "Intentando enviar HR y datos combinados vía Wearable...")
+
+                            // Aseguramos envío del HR puro para que el HomeFragment lo muestre
+                            viewModelScope.launch {
+                                dataSender.sendHeartRate(hr)
+                            }
+
+                            // Además enviamos el paquete combinado (HR + movimiento + fatiga)
+                            viewModelScope.launch {
+                                dataSender.sendCombinedSensorData(hr, currentState.movement, fatigueLevel)
+                            }
                 }
             }
         }

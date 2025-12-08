@@ -43,6 +43,7 @@ class WearDataSender(private val context: Context) {
     // Clientes del Data Layer API
     private val messageClient: MessageClient = Wearable.getMessageClient(context)
     private val capabilityClient: CapabilityClient = Wearable.getCapabilityClient(context)
+    private val nodeClient: NodeClient = Wearable.getNodeClient(context)
 
     /**
      * Encuentra el ID del teléfono conectado.
@@ -52,25 +53,55 @@ class WearDataSender(private val context: Context) {
      */
     private suspend fun getConnectedPhoneNodeId(): String? {
         return try {
-            // Buscamos dispositivos con la capacidad "siac_phone_app"
-            val nodes = capabilityClient
-                .getCapability(CAPABILITY_PHONE_APP, CapabilityClient.FILTER_REACHABLE)
-                .await()
-                .nodes
-
-            // Tomamos el primero que encontremos
-            val phoneNode = nodes.firstOrNull()
-
-            if (phoneNode != null) {
-                Log.d(TAG, "Teléfono encontrado: ${phoneNode.displayName}")
-            } else {
-                Log.w(TAG, "No se encontró ningún teléfono conectado")
+            // 1) Intento por capacidad declarada (si está bien anunciada)
+            Log.d(TAG, "Buscando teléfono con capacidad: $CAPABILITY_PHONE_APP")
+            val capabilityNodes = try {
+                capabilityClient
+                    .getCapability(CAPABILITY_PHONE_APP, CapabilityClient.FILTER_REACHABLE)
+                    .await()
+                    .nodes
+            } catch (e: Exception) {
+                Log.w(TAG, "Fallo al consultar CapabilityClient: ${e.message}")
+                emptySet<Node>()
             }
 
-            phoneNode?.id
+            Log.d(TAG, "Nodos por capability: ${capabilityNodes.size}")
+            capabilityNodes.forEach { node ->
+                Log.d(TAG, "  - Nodo(cap): ${node.displayName} (${node.id}) - isNearby: ${node.isNearby}")
+            }
+
+            val nearbyByCapability = capabilityNodes.firstOrNull { it.isNearby }
+            if (nearbyByCapability != null) {
+                Log.d(TAG, "✓ Teléfono por capability: ${nearbyByCapability.displayName}")
+                return nearbyByCapability.id
+            }
+
+            // 2) Fallback: usar NodeClient.getConnectedNodes() (Bluetooth directo)
+            Log.d(TAG, "Buscando nodos conectados vía NodeClient (Bluetooth)")
+            val connectedNodes = nodeClient.connectedNodes.await()
+            Log.d(TAG, "Nodos conectados: ${connectedNodes.size}")
+            connectedNodes.forEach { node ->
+                Log.d(TAG, "  - Nodo(con): ${node.displayName} (${node.id}) - isNearby: ${node.isNearby}")
+            }
+
+            val nearbyNode = connectedNodes.firstOrNull { it.isNearby }
+            if (nearbyNode != null) {
+                Log.d(TAG, "✓ Teléfono por NodeClient: ${nearbyNode.displayName}")
+                return nearbyNode.id
+            }
+
+            // 3) Último recurso: si hay alguno, usar el primero
+            val anyNode = connectedNodes.firstOrNull()
+            if (anyNode != null) {
+                Log.w(TAG, "Usando primer nodo disponible: ${anyNode.displayName}")
+                return anyNode.id
+            }
+
+            Log.w(TAG, "✗ No se encontró ningún teléfono conectado")
+            null
 
         } catch (e: Exception) {
-            Log.e(TAG, "Error buscando teléfono: ${e.message}")
+            Log.e(TAG, "✗ Error buscando teléfono: ${e.message}", e)
             null
         }
     }

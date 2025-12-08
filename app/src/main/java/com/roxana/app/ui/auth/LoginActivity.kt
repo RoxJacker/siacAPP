@@ -7,7 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.roxana.app.databinding.ActivityLoginBinding
 import com.roxana.app.data.repository.UserRepository
-import com.roxana.app.ui.dashboard.DashboardActivity
+import com.roxana.app.ui.bpm.BpmActivity
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -62,9 +62,9 @@ class LoginActivity : AppCompatActivity() {
                 val prefs = getSharedPreferences("session", MODE_PRIVATE)
                 prefs.edit().putString("user_id", usuario._id.toHexString()).apply()
 
-                Toast.makeText(this@LoginActivity, "Bienvenido ${usuario.nombre}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@LoginActivity, "Bienvenido ${usuario.name}", Toast.LENGTH_SHORT).show()
 
-                startActivity(Intent(this@LoginActivity, DashboardActivity::class.java))
+                startActivity(Intent(this@LoginActivity, BpmActivity::class.java))
                 finish()
             } else {
                 Toast.makeText(this@LoginActivity, "Correo o contraseña incorrectos", Toast.LENGTH_SHORT).show()

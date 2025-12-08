@@ -48,27 +48,25 @@ class UserRepository {
      *
      * @param nombre Nombre de pila del usuario
      * @param apellido Apellido(s) del usuario
-     * @param correo Email del usuario que será usado para iniciar sesión
+     * @param email Email del usuario que será usado para iniciar sesión
      * @param password Contraseña en texto plano que será hasheada antes de guardar
-     * @param zonaHoraria Zona horaria del usuario (por defecto Ciudad de México)
-     * @return El usuario recién creado si tuvo éxito, null si el correo ya existe
+     * @return El usuario recién creado si tuvo éxito, null si el email ya existe
      */
     suspend fun registrarUsuario(
         nombre: String,
         apellido: String,
-        correo: String,
-        password: String,
-        zonaHoraria: String = "America/Mexico_City"
+        email: String,
+        password: String
     ): User? {
         return try {
-            // Normalizamos el correo a minúsculas para garantizar unicidad
+            // Normalizamos el email a minúsculas para garantizar unicidad
             // independientemente de cómo el usuario lo escriba
-            val correoNormalizado = correo.lowercase().trim()
+            val emailNormalizado = email.lowercase().trim()
 
-            // Verificamos que el correo no esté ya registrado
-            val usuarioExistente = obtenerUsuarioPorCorreo(correoNormalizado)
+            // Verificamos que el email no esté ya registrado
+            val usuarioExistente = obtenerUsuarioPorEmail(emailNormalizado)
             if (usuarioExistente != null) {
-                Log.w(TAG, "El correo $correoNormalizado ya está registrado")
+                Log.w(TAG, "El email $emailNormalizado ya está registrado")
                 return null
             }
 
@@ -78,11 +76,10 @@ class UserRepository {
 
             // Creamos el nuevo usuario con todos sus datos
             val nuevoUsuario = User(
-                nombre = nombre.trim(),
-                apellido = apellido.trim(),
-                correo = correoNormalizado,
-                passwordHash = passwordHash,
-                zonaHoraria = zonaHoraria
+                name = nombre.trim(),
+                lastName = apellido.trim(),
+                email = emailNormalizado,
+                passwordHash = passwordHash
             )
 
             // Guardamos el usuario en Realm dentro de una transacción
@@ -101,7 +98,7 @@ class UserRepository {
                 val medicalData = MedicalData(usuarioGuardado._id.toHexString())
                 copyToRealm(medicalData)
 
-                Log.d(TAG, "Usuario registrado exitosamente: ${usuarioGuardado.correo}")
+                Log.d(TAG, "Usuario registrado exitosamente: ${usuarioGuardado.email}")
             }
 
             // Retornamos el usuario recién creado para que la Activity
@@ -115,44 +112,36 @@ class UserRepository {
     }
 
     /**
-     * Inicia sesión verificando el correo y contraseña del usuario.
+     * Inicia sesión verificando el email y contraseña del usuario.
      *
      * Esta función implementa el flujo completo de autenticación. Primero busca
-     * el usuario en la base de datos local por su correo electrónico. Si el usuario
+     * el usuario en la base de datos local por su email. Si el usuario
      * no existe, retorna null inmediatamente. Si existe, verifica que la contraseña
      * sea correcta comparando el hash de la contraseña ingresada con el hash guardado.
-     * También verifica que la cuenta esté en estado activo y no suspendida o eliminada.
      * Finalmente, si todo es correcto, actualiza la fecha de última sesión para
      * llevar registro de la actividad del usuario.
      *
-     * @param correo Email del usuario
+     * @param email Email del usuario
      * @param password Contraseña en texto plano
-     * @return El usuario si las credenciales son correctas, null si son incorrectas o la cuenta no está activa
+     * @return El usuario si las credenciales son correctas, null si son incorrectas
      */
-    suspend fun iniciarSesion(correo: String, password: String): User? {
+    suspend fun iniciarSesion(email: String, password: String): User? {
         return try {
-            val correoNormalizado = correo.lowercase().trim()
+            val emailNormalizado = email.lowercase().trim()
 
-            // Buscamos el usuario por correo en la base de datos local
-            val usuario = obtenerUsuarioPorCorreo(correoNormalizado)
+            // Buscamos el usuario por email en la base de datos local
+            val usuario = obtenerUsuarioPorEmail(emailNormalizado)
 
             if (usuario == null) {
-                Log.w(TAG, "Usuario no encontrado: $correoNormalizado")
+                Log.w(TAG, "Usuario no encontrado: $emailNormalizado")
                 return null
             }
 
             // Verificamos que la contraseña sea correcta
             // Hasheamos la contraseña ingresada y la comparamos con el hash guardado
             val passwordHash = hashPassword(password)
-            if (usuario.password_hash != passwordHash) {
-                Log.w(TAG, "Contraseña incorrecta para: $correoNormalizado")
-                return null
-            }
-
-            // Verificamos que la cuenta esté activa
-            // Si la cuenta está suspendida o eliminada, no permitimos el acceso
-            if (!usuario.estaActiva()) {
-                Log.w(TAG, "La cuenta está ${usuario.estado_cuenta}: $correoNormalizado")
+            if (usuario.password != passwordHash) {
+                Log.w(TAG, "Contraseña incorrecta para: $emailNormalizado")
                 return null
             }
 
@@ -164,10 +153,10 @@ class UserRepository {
                     .first()
                     .find()
 
-                usuarioActualizable?.ultima_sesion = System.currentTimeMillis()
+                usuarioActualizable?.updated_at = System.currentTimeMillis()
             }
 
-            Log.d(TAG, "Inicio de sesión exitoso: $correoNormalizado")
+            Log.d(TAG, "Inicio de sesión exitoso: $emailNormalizado")
             usuario
 
         } catch (e: Exception) {
@@ -177,24 +166,24 @@ class UserRepository {
     }
 
     /**
-     * Obtiene un usuario por su correo electrónico.
+     * Obtiene un usuario por su email.
      *
      * Esta es una función de lectura simple que busca en Realm local un usuario
-     * que tenga exactamente el correo especificado. El correo se normaliza a
+     * que tenga exactamente el email especificado. El email se normaliza a
      * minúsculas antes de buscar para garantizar que la búsqueda funcione
      * independientemente de cómo el usuario escriba su email.
      *
-     * @param correo Email del usuario (será normalizado a minúsculas automáticamente)
+     * @param email Email del usuario (será normalizado a minúsculas automáticamente)
      * @return El usuario si existe, null si no se encuentra
      */
-    fun obtenerUsuarioPorCorreo(correo: String): User? {
+    fun obtenerUsuarioPorEmail(email: String): User? {
         return try {
-            val correoNormalizado = correo.lowercase().trim()
+            val emailNormalizado = email.lowercase().trim()
 
             // Usamos la sintaxis de query de Realm que es muy similar a SQL
-            // "correo == $0" significa buscar donde el campo correo sea igual
-            // al primer parámetro que pasamos (correoNormalizado)
-            realm.query<User>("correo == $0", correoNormalizado)
+            // "email == $0" significa buscar donde el campo email sea igual
+            // al primer parámetro que pasamos (emailNormalizado)
+            realm.query<User>("email == $0", emailNormalizado)
                 .first()
                 .find()
 
@@ -299,11 +288,11 @@ class UserRepository {
                 if (usuario != null) {
                     // Solo actualizamos los campos que no sean null
                     // El operador ?. (safe call) de Kotlin nos permite hacer esto elegantemente
-                    nombre?.let { usuario.nombre = it.trim() }
-                    apellido?.let { usuario.apellido = it.trim() }
+                    nombre?.let { usuario.name = it.trim() }
+                    apellido?.let { usuario.last_name = it.trim() }
                     zonaHoraria?.let { usuario.zona_horaria = it }
 
-                    Log.d(TAG, "Perfil actualizado para: ${usuario.correo}")
+                    Log.d(TAG, "Perfil actualizado para: ${usuario.email}")
                     true
                 } else {
                     false
@@ -341,7 +330,7 @@ class UserRepository {
             // Verificamos que la contraseña actual sea correcta
             // Esto es una medida de seguridad importante
             val hashActual = hashPassword(passwordActual)
-            if (usuario.password_hash != hashActual) {
+            if (usuario.password != hashActual) {
                 Log.w(TAG, "Contraseña actual incorrecta")
                 return false
             }
@@ -355,7 +344,7 @@ class UserRepository {
                     .find()
 
                 if (usuarioActualizable != null) {
-                    usuarioActualizable.password_hash = hashNuevo
+                    usuarioActualizable.password = hashNuevo
                     Log.d(TAG, "Contraseña cambiada exitosamente")
                     true
                 } else {

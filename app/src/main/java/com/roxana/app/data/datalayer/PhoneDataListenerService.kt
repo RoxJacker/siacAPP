@@ -130,6 +130,9 @@ class PhoneDataListenerService : WearableListenerService() {
 
             Log.d(TAG, "HR recibido: $heartRate bpm")
 
+            // Guardar último HR en caché simple para que pantallas lo muestren de inmediato
+            saveLastHr(heartRate, timestamp)
+
             // Enviamos broadcast para que el Dashboard actualice la UI
             val intent = Intent("com.roxana.app.ACTION_HR_UPDATE")
             intent.putExtra("heart_rate", heartRate)
@@ -180,6 +183,9 @@ class PhoneDataListenerService : WearableListenerService() {
 
             Log.d(TAG, "Datos combinados - HR: $hr, Mov: $movement, Fatiga: $fatigueLevel")
 
+            // Guardar último HR también desde paquete combinado
+            saveLastHr(hr, timestamp)
+
             val intent = Intent("com.roxana.app.ACTION_SENSOR_UPDATE")
             intent.putExtra("hr", hr)
             intent.putExtra("movement", movement)
@@ -194,6 +200,17 @@ class PhoneDataListenerService : WearableListenerService() {
 
         } catch (e: Exception) {
             Log.e(TAG, "Error procesando datos combinados: ${e.message}")
+        }
+    }
+
+    private fun saveLastHr(hr: Int, timestamp: Long) {
+        try {
+            val prefs = getSharedPreferences("sensor_cache", MODE_PRIVATE)
+            prefs.edit()
+                .putInt("last_hr", hr)
+                .putLong("last_hr_ts", timestamp)
+                .apply()
+        } catch (_: Exception) {
         }
     }
 
