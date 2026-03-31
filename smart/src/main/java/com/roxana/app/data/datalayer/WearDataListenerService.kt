@@ -4,11 +4,21 @@ import android.content.Intent
 import android.util.Log
 import com.google.android.gms.wearable.*
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_ALERT_TYPE_CONFIG
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_ALERT_DURATION
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_BLOOD_TYPE
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_CONTACT_NAME
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_CONTACT_PHONE
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_FALL_DETECTION_ENABLED
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HIGH_HR_ENABLED
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HR_HIGH
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HR_LOW
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_LOW_HR_ENABLED
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_MONITOR_MODE
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_MONITOR_INTERVAL
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_MOVEMENT_THRESHOLD
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_NOTIFICATIONS_ENABLED
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_SENSITIVITY
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_VIBRATION_ENABLED
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_ALERT_ACKNOWLEDGED
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_EMERGENCY_CONTACT
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_MEDICAL_DATA
@@ -153,6 +163,16 @@ class WearDataListenerService : WearableListenerService() {
         val sensitivity = dataMap.getInt(KEY_SENSITIVITY, 3)  // Default: nivel 3
         val alertType = dataMap.getString(KEY_ALERT_TYPE_CONFIG, "ambas")
         val monitorMode = dataMap.getString(KEY_MONITOR_MODE, "automatico")
+        val hrHigh = dataMap.getInt(KEY_HR_HIGH, 130)
+        val hrLow = dataMap.getInt(KEY_HR_LOW, 50)
+        val movementThreshold = dataMap.getFloat(KEY_MOVEMENT_THRESHOLD, 2.0f)
+        val monitorInterval = dataMap.getInt(KEY_MONITOR_INTERVAL, 2)
+        val alertDuration = dataMap.getInt(KEY_ALERT_DURATION, 30)
+        val notificationsEnabled = dataMap.getBoolean(KEY_NOTIFICATIONS_ENABLED, true)
+        val highHrEnabled = dataMap.getBoolean(KEY_HIGH_HR_ENABLED, true)
+        val lowHrEnabled = dataMap.getBoolean(KEY_LOW_HR_ENABLED, true)
+        val fallDetectionEnabled = dataMap.getBoolean(KEY_FALL_DETECTION_ENABLED, true)
+        val vibrationEnabled = dataMap.getBoolean(KEY_VIBRATION_ENABLED, true)
 
         Log.d(TAG, "Configuración recibida - Sensibilidad: $sensitivity, Alertas: $alertType")
 
@@ -162,6 +182,16 @@ class WearDataListenerService : WearableListenerService() {
             putInt("sensitivity", sensitivity)
             putString("alert_type", alertType)
             putString("monitor_mode", monitorMode)
+            putInt("hr_high", hrHigh)
+            putInt("hr_low", hrLow)
+            putFloat("movement_threshold", movementThreshold)
+            putInt("monitor_interval", monitorInterval)
+            putInt("alert_duration", alertDuration)
+            putBoolean("notifications_enabled", notificationsEnabled)
+            putBoolean("high_hr_enabled", highHrEnabled)
+            putBoolean("low_hr_enabled", lowHrEnabled)
+            putBoolean("fall_detection_enabled", fallDetectionEnabled)
+            putBoolean("vibration_enabled", vibrationEnabled)
             apply()
         }
 
@@ -170,6 +200,16 @@ class WearDataListenerService : WearableListenerService() {
         intent.putExtra("sensitivity", sensitivity)
         intent.putExtra("alert_type", alertType)
         intent.putExtra("monitor_mode", monitorMode)
+        intent.putExtra("hr_high", hrHigh)
+        intent.putExtra("hr_low", hrLow)
+        intent.putExtra("movement_threshold", movementThreshold)
+        intent.putExtra("monitor_interval", monitorInterval)
+        intent.putExtra("alert_duration", alertDuration)
+        intent.putExtra("notifications_enabled", notificationsEnabled)
+        intent.putExtra("high_hr_enabled", highHrEnabled)
+        intent.putExtra("low_hr_enabled", lowHrEnabled)
+        intent.putExtra("fall_detection_enabled", fallDetectionEnabled)
+        intent.putExtra("vibration_enabled", vibrationEnabled)
         sendBroadcast(intent)
     }
 

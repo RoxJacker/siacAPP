@@ -18,6 +18,9 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.roxana.app.R
+import com.roxana.app.ui.animation.AnimationPreferences
+import com.roxana.app.ui.animation.MotionSpec
+import com.roxana.app.ui.animation.playScreenEnterAnimation
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -54,6 +57,7 @@ class HomeFragment : Fragment() {
     // Variables para animaciones
     private var currentHeartRate = 0
     private var startTime: Long = 0
+    private lateinit var motionSpec: MotionSpec
     private val dateFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
     /**
@@ -97,6 +101,8 @@ class HomeFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         val view = inflater.inflate(R.layout.fragment_home, container, false)
+        view.playScreenEnterAnimation()
+        motionSpec = AnimationPreferences.motionSpec(requireContext())
 
         // Obtenemos referencias a las vistas
         tvHeartRate = view.findViewById(R.id.tvHeartRate)
@@ -123,12 +129,12 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupInitialState() {
-        tvHeartRate.text = "--"
-        tvFatigueLevel.text = "Esperando datos..."
-        tvConnectionStatus.text = "Conectando..."
-        tvMovement.text = "--"
-        tvActiveTime.text = "0m"
-        tvLastUpdate.text = "Esperando datos del reloj..."
+        tvHeartRate.text = getString(R.string.placeholder_dash)
+        tvFatigueLevel.text = getString(R.string.home_waiting_data)
+        tvConnectionStatus.text = getString(R.string.home_connecting)
+        tvMovement.text = getString(R.string.placeholder_dash)
+        tvActiveTime.text = getString(R.string.home_active_time_initial)
+        tvLastUpdate.text = getString(R.string.home_waiting_watch_data)
 
         // Configurar indicador de conexión
         updateConnectionStatus(false)
@@ -153,8 +159,8 @@ class HomeFragment : Fragment() {
                 .alpha(1f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(400)
-                .setStartDelay((index * 100).toLong())
+                .setDuration(motionSpec.cardEnterDuration)
+                .setStartDelay(index * motionSpec.cardStagger)
                 .setInterpolator(AccelerateDecelerateInterpolator())
                 .start()
         }
@@ -165,13 +171,13 @@ class HomeFragment : Fragment() {
      */
     private fun updateHeartRateAnimated(newHeartRate: Int) {
         if (newHeartRate <= 0) {
-            tvHeartRate.text = "--"
+            tvHeartRate.text = getString(R.string.placeholder_dash)
             return
         }
 
         // Animación de cambio de valor
         val animator = ValueAnimator.ofInt(currentHeartRate, newHeartRate)
-        animator.duration = 800
+        animator.duration = motionSpec.heartRateValueDuration
         animator.interpolator = AccelerateDecelerateInterpolator()
         animator.addUpdateListener { animation ->
             val value = animation.animatedValue as Int
@@ -189,19 +195,12 @@ class HomeFragment : Fragment() {
     }
 
     /**
-     * Efecto de pulso en el icono de corazón
+     * Efecto de pulso premium en el icono y valor de HR
      */
     private fun animateHeartPulse() {
-        val scaleUpX = ObjectAnimator.ofFloat(tvHeartIcon, "scaleX", 1f, 1.2f)
-        val scaleUpY = ObjectAnimator.ofFloat(tvHeartIcon, "scaleY", 1f, 1.2f)
-        val scaleDownX = ObjectAnimator.ofFloat(tvHeartIcon, "scaleX", 1.2f, 1f)
-        val scaleDownY = ObjectAnimator.ofFloat(tvHeartIcon, "scaleY", 1.2f, 1f)
-
-        val pulseSet = AnimatorSet()
-        pulseSet.play(scaleUpX).with(scaleUpY)
-        pulseSet.play(scaleDownX).with(scaleDownY).after(scaleUpX)
-        pulseSet.duration = 300
-        pulseSet.start()
+        val pulse = AnimationUtils.loadAnimation(requireContext(), R.anim.pulse)
+        tvHeartIcon.startAnimation(pulse)
+        tvHeartRate.startAnimation(pulse)
     }
 
     /**
@@ -209,8 +208,8 @@ class HomeFragment : Fragment() {
      */
     private fun updateHeartRateColor(hr: Int) {
         val colorRes = when {
-            hr > 160 -> R.color.hr_high
-            hr > 140 -> R.color.hr_elevated
+            hr > 150 -> R.color.hr_high
+            hr > 130 -> R.color.hr_elevated
             hr > 0 -> R.color.hr_normal
             else -> R.color.hr_inactive
         }
@@ -219,7 +218,7 @@ class HomeFragment : Fragment() {
         
         // Animar transición de color
         val colorAnimator = ValueAnimator.ofArgb(tvHeartRate.currentTextColor, color)
-        colorAnimator.duration = 500
+        colorAnimator.duration = motionSpec.heartColorDuration
         colorAnimator.addUpdateListener { animator ->
             tvHeartRate.setTextColor(animator.animatedValue as Int)
         }
@@ -231,21 +230,21 @@ class HomeFragment : Fragment() {
      */
     private fun updateFatigueStatus(fatigueLevel: String) {
         val (text, backgroundRes) = when (fatigueLevel) {
-            "normal" -> Pair("✓ Estado Normal", R.drawable.bg_status_normal)
-            "leve" -> Pair("⚠ Fatiga Leve", R.drawable.bg_status_leve)
-            "critica" -> Pair("🚨 ¡FATIGA CRÍTICA!", R.drawable.bg_status_critica)
-            else -> Pair("Esperando datos...", R.drawable.bg_status_normal)
+            "normal" -> Pair(getString(R.string.home_fatigue_normal), R.drawable.bg_status_normal)
+            "leve" -> Pair(getString(R.string.home_fatigue_mild), R.drawable.bg_status_leve)
+            "critica" -> Pair(getString(R.string.home_fatigue_critical), R.drawable.bg_status_critica)
+            else -> Pair(getString(R.string.home_waiting_data), R.drawable.bg_status_normal)
         }
 
         // Animar el cambio de texto
         tvFatigueLevel.animate()
             .alpha(0f)
-            .setDuration(150)
+            .setDuration(motionSpec.textSwapDuration)
             .withEndAction {
                 tvFatigueLevel.text = text
                 tvFatigueLevel.animate()
                     .alpha(1f)
-                    .setDuration(150)
+                    .setDuration(motionSpec.textSwapDuration)
                     .start()
             }
             .start()
@@ -283,12 +282,12 @@ class HomeFragment : Fragment() {
         val diffSeconds = (currentTime - timestamp) / 1000
 
         val timeText = when {
-            diffSeconds < 5 -> "ahora"
-            diffSeconds < 60 -> "hace ${diffSeconds}s"
-            else -> "hace ${diffSeconds / 60}m"
+            diffSeconds < 5 -> getString(R.string.time_now)
+            diffSeconds < 60 -> getString(R.string.time_seconds_ago, diffSeconds)
+            else -> getString(R.string.time_minutes_ago, diffSeconds / 60)
         }
 
-        tvLastUpdate.text = "Última actualización: $timeText"
+        tvLastUpdate.text = getString(R.string.home_last_update_format, timeText)
     }
 
     /**
@@ -296,11 +295,11 @@ class HomeFragment : Fragment() {
      */
     private fun updateConnectionStatus(isConnected: Boolean) {
         if (isConnected) {
-            tvConnectionStatus.text = "✓ Reloj conectado"
+            tvConnectionStatus.text = getString(R.string.home_watch_connected)
             tvConnectionStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.connected))
             viewConnectionIndicator.setBackgroundResource(R.drawable.bg_status_normal)
         } else {
-            tvConnectionStatus.text = "Conectando..."
+            tvConnectionStatus.text = getString(R.string.home_connecting)
             tvConnectionStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.connecting))
             viewConnectionIndicator.setBackgroundResource(R.drawable.bg_status_leve)
         }
@@ -313,7 +312,7 @@ class HomeFragment : Fragment() {
         tvActiveTime.postDelayed(object : Runnable {
             override fun run() {
                 val elapsedMinutes = (System.currentTimeMillis() - startTime) / 1000 / 60
-                tvActiveTime.text = "${elapsedMinutes}m"
+                tvActiveTime.text = getString(R.string.home_active_time_format, elapsedMinutes)
                 tvActiveTime.postDelayed(this, 60000) // Actualizar cada minuto
             }
         }, 1000)

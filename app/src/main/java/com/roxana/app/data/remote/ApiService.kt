@@ -1,0 +1,34 @@
+package com.roxana.app.data.remote
+
+import okhttp3.MultipartBody
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Multipart
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Part
+
+interface ApiService {
+
+    @POST("api/auth/register")
+    suspend fun register(@Body request: RegisterRequest): Unit
+
+    @POST("api/auth/login")
+    suspend fun login(@Body request: LoginRequest): AuthResponse
+
+    @GET("api/profile")
+    suspend fun getProfile(): UserDto
+
+    @PUT("api/profile")
+    suspend fun updateProfile(@Body request: ProfileUpdateRequest): UserDto
+
+    @GET("api/medical")
+    suspend fun getMedical(): MedicalDataDto
+
+    @PUT("api/medical")
+    suspend fun updateMedical(@Body request: MedicalDataDto): MedicalDataDto
+
+    @Multipart
+    @POST("api/upload/profile-photo")
+    suspend fun uploadProfilePhoto(@Part photo: MultipartBody.Part): PhotoResponse
+}

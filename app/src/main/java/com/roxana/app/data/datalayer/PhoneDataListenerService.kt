@@ -1,7 +1,18 @@
 package com.roxana.app.data.datalayer
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
+import android.telephony.SubscriptionManager
 import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationCompat
 import com.google.android.gms.wearable.*
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_ALERT_LEVEL
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_ALERT_TYPE
@@ -21,6 +32,11 @@ import com.roxana.app.data.datalayer.DataLayerConstants.PATH_LOCATION_UPDATE
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_MOVEMENT_DATA
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_SENSOR_COMBINED
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_USER_OK
+import com.roxana.app.data.repository.ContactRepository
+import com.roxana.app.data.repository.MedicalDataRepository
+import android.telephony.SmsManager
+import com.roxana.app.R
+import com.roxana.app.ui.dashboard.DashboardActivity
 
 /**
  * Servicio que escucha mensajes y datos enviados desde el Galaxy Watch 6.
@@ -33,6 +49,12 @@ import com.roxana.app.data.datalayer.DataLayerConstants.PATH_USER_OK
 class PhoneDataListenerService : WearableListenerService() {
 
     private val TAG = "PhoneDataListener"
+    private val alertChannelId = "siac_fatigue_alerts"
+    private val alertNotificationId = 3101
+    private val contactRepository = ContactRepository()
+    private val medicalDataRepository = MedicalDataRepository()
+    private var lastFatigueSmsAt = 0L
+    private var lastFatigueSmsLevel: String? = null
 
     /**
      * Se llama cuando llega un MENSAJE desde el reloj.
@@ -203,6 +225,7 @@ class PhoneDataListenerService : WearableListenerService() {
         }
     }
 
+
     private fun saveLastHr(hr: Int, timestamp: Long) {
         try {
             val prefs = getSharedPreferences("sensor_cache", MODE_PRIVATE)
@@ -231,6 +254,10 @@ class PhoneDataListenerService : WearableListenerService() {
 
             Log.w(TAG, "¡ALERTA DE FATIGA! Nivel: $alertLevel, HR: $hr")
 
+            showFatigueNotification(alertLevel, hr)
+
+            maybeSendFatigueSms(alertLevel, hr)
+
             // Iniciamos la Activity de alerta (pantalla roja con cuenta regresiva)
             val intent = Intent("com.roxana.app.ACTION_FATIGUE_ALERT")
             intent.putExtra("alert_level", alertLevel)
@@ -246,6 +273,86 @@ class PhoneDataListenerService : WearableListenerService() {
         }
     }
 
+    private fun maybeSendFatigueSms(level: String, hr: Int) {
+        val now = System.currentTimeMillis()
+        if (lastFatigueSmsLevel == level && now - lastFatigueSmsAt < FATIGUE_SMS_COOLDOWN_MS) {
+            return
+        }
+
+        val isLow = hr in 1..HR_LOW_CRITICAL
+        val isHigh = hr >= HR_HIGH_CRITICAL
+        val isCriticalLevel = level == "critica"
+
+        if (!isCriticalLevel && !isLow && !isHigh) return
+
+        val reason = when {
+            isLow -> "frecuencia cardiaca baja"
+            isHigh -> "frecuencia cardiaca muy alta"
+            else -> "fatiga critica"
+        }
+
+        enviarSmsEmergencia("Fatiga detectada ($reason). HR: $hr")
+
+        lastFatigueSmsLevel = level
+        lastFatigueSmsAt = now
+    }
+
+    private fun showFatigueNotification(level: String, hr: Int) {
+        createAlertChannel()
+
+        val title = "SIAC - Alerta de fatiga"
+        val message = when (level) {
+            "critica" -> "Fatiga critica detectada (HR $hr)"
+            "leve" -> "Fatiga leve detectada (HR $hr)"
+            else -> "Fatiga detectada (HR $hr)"
+        }
+
+        val intent = Intent(this, DashboardActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(this, alertChannelId)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setContentIntent(pendingIntent)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(alertNotificationId, notification)
+    }
+
+    private fun createAlertChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+
+        val manager = getSystemService(NotificationManager::class.java)
+        if (manager.getNotificationChannel(alertChannelId) != null) return
+
+        val channel = NotificationChannel(
+            alertChannelId,
+            "Alertas de fatiga",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Alertas criticas de fatiga"
+            enableVibration(true)
+            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            setSound(soundUri, attributes)
+        }
+
+        manager.createNotificationChannel(channel)
+    }
+
     /**
      * ¡EMERGENCIA MANUAL!
      * El usuario presionó el botón de emergencia en el reloj.
@@ -259,6 +366,8 @@ class PhoneDataListenerService : WearableListenerService() {
             val intent = Intent("com.roxana.app.ACTION_EMERGENCY_SIGNAL")
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             sendBroadcast(intent)
+
+            enviarSmsEmergencia("Colisión detectada")
 
             // Aquí se debe activar inmediatamente:
             // 1. Obtener ubicación actual
@@ -292,6 +401,8 @@ class PhoneDataListenerService : WearableListenerService() {
             intent.putExtra("timestamp", timestamp)
             sendBroadcast(intent)
 
+            saveLastLocation(latitude, longitude, timestamp)
+
         } catch (e: Exception) {
             Log.e(TAG, "Error procesando ubicación: ${e.message}")
         }
@@ -315,6 +426,9 @@ class PhoneDataListenerService : WearableListenerService() {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             sendBroadcast(intent)
 
+            saveLastLocation(latitude, longitude, System.currentTimeMillis())
+            enviarSmsEmergencia("Colisión detectada", latitude, longitude)
+
             // Aquí se debe:
             // 1. Enviar SMS inmediatamente al contacto de emergencia
             // 2. Guardar en MongoDB
@@ -322,6 +436,120 @@ class PhoneDataListenerService : WearableListenerService() {
 
         } catch (e: Exception) {
             Log.e(TAG, "Error procesando ubicación de emergencia: ${e.message}")
+        }
+    }
+
+    private fun enviarSmsEmergencia(alerta: String, latitude: Double? = null, longitude: Double? = null) {
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.w(TAG, "Permiso SEND_SMS no concedido. No se puede enviar SMS de emergencia.")
+            return
+        }
+
+        val userId = getUserIdFromPrefs() ?: run {
+            Log.w(TAG, "No hay user_id en sesión para enviar SMS")
+            return
+        }
+
+        val contactos = contactRepository.obtenerContactos(userId)
+        if (contactos.isEmpty()) {
+            Log.w(TAG, "No hay contactos de emergencia para enviar SMS")
+            return
+        }
+
+        val medicalSummary = medicalDataRepository.obtenerDatosMedicos(userId)
+            ?.generarResumenEmergencia()
+            ?: "Sin información médica registrada"
+
+        val ubicacion = when {
+            latitude != null && longitude != null -> "Ubicación: $latitude, $longitude"
+            else -> readLastLocation()?.let { "Ubicación: ${it.first}, ${it.second}" } ?: "Ubicación no disponible"
+        }
+
+        val mensaje = buildString {
+            append("ALERTA SIAC: ")
+            append(alerta)
+            append(". ")
+            append(ubicacion)
+            append(". ")
+            append("Datos médicos: ")
+            append(medicalSummary)
+        }
+
+        val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val subscriptionId = SubscriptionManager.getDefaultSmsSubscriptionId()
+            SmsManager.getSmsManagerForSubscriptionId(subscriptionId)
+        } else {
+            @Suppress("DEPRECATION")
+            SmsManager.getDefault()
+        }
+        contactos.forEach { contacto ->
+            val phoneNumber = normalizePhoneNumber(contacto.telefono)
+            if (phoneNumber == null) {
+                Log.w(TAG, "Telefono invalido para SMS de emergencia: ${contacto.telefono}")
+                return@forEach
+            }
+            try {
+                smsManager.sendTextMessage(phoneNumber, null, mensaje, null, null)
+                Log.d(TAG, "SMS enviado a ${contacto.nombre}")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error enviando SMS a ${contacto.telefono}: ${e.message}")
+            }
+        }
+    }
+
+    private companion object {
+        private const val HR_LOW_CRITICAL = 50
+        private const val HR_HIGH_CRITICAL = 150
+        private const val FATIGUE_SMS_COOLDOWN_MS = 5 * 60 * 1000L
+    }
+
+    private fun normalizePhoneNumber(rawPhone: String): String? {
+        val trimmed = rawPhone.trim()
+        if (trimmed.isEmpty()) return null
+
+        val cleaned = trimmed.filter { it.isDigit() || it == '+' }
+        val normalized = if (cleaned.startsWith("+")) {
+            "+" + cleaned.drop(1).filter { it.isDigit() }
+        } else {
+            cleaned.filter { it.isDigit() }
+        }
+
+        val digitsOnly = normalized.filter { it.isDigit() }
+        return if (digitsOnly.length >= 10) normalized else null
+    }
+
+    private fun getUserIdFromPrefs(): String? {
+        val prefs = getSharedPreferences("session", MODE_PRIVATE)
+        val userId = prefs.getString("user_id", "") ?: ""
+        if (userId.isNotBlank()) return userId
+
+        val legacyPrefs = getSharedPreferences("user_session", MODE_PRIVATE)
+        val legacyUserId = legacyPrefs.getString("user_id", "") ?: ""
+        return legacyUserId.ifBlank { null }
+    }
+
+    private fun saveLastLocation(latitude: Double, longitude: Double, timestamp: Long) {
+        try {
+            val prefs = getSharedPreferences("location_cache", MODE_PRIVATE)
+            prefs.edit()
+                .putString("last_lat", latitude.toString())
+                .putString("last_lon", longitude.toString())
+                .putLong("last_ts", timestamp)
+                .apply()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun readLastLocation(): Pair<Double, Double>? {
+        return try {
+            val prefs = getSharedPreferences("location_cache", MODE_PRIVATE)
+            val lat = prefs.getString("last_lat", null)?.toDoubleOrNull()
+            val lon = prefs.getString("last_lon", null)?.toDoubleOrNull()
+            if (lat != null && lon != null) lat to lon else null
+        } catch (_: Exception) {
+            null
         }
     }
 

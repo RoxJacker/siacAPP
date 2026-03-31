@@ -11,7 +11,7 @@
         android:id="@+id/tvTitleBpm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Frecuencia Cardíaca"
+        android:text="@string/bpm_title"
         android:textColor="@android:color/white"
         android:textSize="20sp"
         android:textStyle="bold" />
@@ -20,7 +20,7 @@
         android:id="@+id/tvBpmValue"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="--"
+        android:text="@string/placeholder_dash"
         android:textColor="@android:color/white"
         android:textSize="96sp"
         android:textStyle="bold"
@@ -30,7 +30,7 @@
         android:id="@+id/tvConnStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Estado"
+        android:text="@string/bpm_status_label"
         android:textColor="@android:color/darker_gray"
         android:textSize="14sp"
         android:layout_marginTop="24dp" />
@@ -39,7 +39,7 @@
         android:id="@+id/tvLastUpdateBpm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Última actualización"
+        android:text="@string/bpm_last_update_label"
         android:textColor="@android:color/darker_gray"
         android:textSize="14sp"
         android:layout_marginTop="8dp" />

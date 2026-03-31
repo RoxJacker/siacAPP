@@ -1,9 +1,29 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     id("io.realm.kotlin") version "2.3.0"
-
+    id("com.google.devtools.ksp") version "2.0.21-1.0.27"
 }
+
+val callMeBotApiKey = (project.findProperty("CALLMEBOT_API_KEY") as String?)
+    ?.replace("\"", "\\\"")
+    ?: ""
+
+val localProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) {
+        localFile.inputStream().use { load(it) }
+    }
+}
+
+val mapsApiKey = (
+    (project.findProperty("MAPS_API_KEY") as String?)
+        ?: localProperties.getProperty("MAPS_API_KEY")
+)
+    ?.replace("\"", "\\\"")
+    ?: ""
 
 android {
     namespace = "com.roxana.app"
@@ -15,6 +35,10 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "CALLMEBOT_API_KEY", "\"$callMeBotApiKey\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://backend1-production-9668.up.railway.app/\"")
+        buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
+        manifestPlaceholders.put("MAPS_API_KEY", mapsApiKey)
     }
 
     buildTypes {
@@ -38,6 +62,7 @@ android {
 
     buildFeatures {
         viewBinding = true  // Habilita View Binding para trabajar con XML de forma segura
+        buildConfig = true
     }
 }
 
@@ -78,13 +103,29 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    
+    // Activity KTX - Extensiones de Kotlin para Activities (incluye viewModels())
+    implementation(libs.androidx.activity)
 
     // SharedPreferences seguro - Para guardar datos sensibles encriptados localmente
     // Útil para tokens de sesión, configuración del usuario, etc.
     implementation(libs.androidx.security.crypto)
 
+    // MPAndroidChart - Librería para gráficos de tendencias de frecuencia cardíaca
+    implementation(libs.mp.android.chart)
+
+    // Glide - Para cargar y mostrar imágenes (foto de perfil)
+    implementation(libs.glide)
+
+    // PolyUtil para decodificar polilíneas de Google Directions API
+    implementation("com.google.maps.android:android-maps-utils:3.8.2")
+
+
     // Testing - Bibliotecas para pruebas unitarias e instrumentadas
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // Google Places - Para el autocompletado de direcciones
+    implementation("com.google.android.libraries.places:places:3.3.0")
 }

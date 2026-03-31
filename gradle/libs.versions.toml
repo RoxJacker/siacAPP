@@ -21,9 +21,6 @@ wearToolingPreview = "1.0.0"
 activityCompose = "1.11.0"
 coreSplashscreen = "1.0.1"
 
-# Nuevas dependencias para tu proyecto SIAC
-# Health Services para leer sensores del Galaxy Watch 6
-healthServicesClient = "1.1.0-alpha03"
 
 # Navegación para Compose (útil para múltiples pantallas en el reloj)
 composeNavigation = "1.3.0"
@@ -53,6 +50,14 @@ securityCrypto = "1.1.0-alpha06"
 # Accompanist para permisos en Compose
 accompanist = "0.34.0"
 
+# MPAndroidChart para gráficos de tendencias
+mpAndroidChart = "3.1.0"
+
+# Glide para cargar imágenes (foto de perfil)
+glide = "4.16.0"
+
+
+
 # Wear (biblioteca adicional para compatibilidad)
 wear = "1.3.0"
 
@@ -67,7 +72,7 @@ androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "j
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
-androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
+androidx-activity = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 
 # Wear OS y Data Layer
@@ -91,8 +96,6 @@ androidx-wear-tooling-preview = { group = "androidx.wear", name = "wear-tooling-
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 
-# Health Services para sensores del Galaxy Watch 6
-androidx-health-services-client = { group = "androidx.health", name = "health-services-client", version.ref = "healthServicesClient" }
 
 # Google Play Services para ubicación y mapas
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
@@ -124,6 +127,15 @@ androidx-security-crypto = { group = "androidx.security", name = "security-crypt
 
 # Accompanist para permisos en Compose
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanist" }
+
+# MPAndroidChart para gráficos
+mp-android-chart = { group = "com.github.PhilJay", name = "MPAndroidChart", version.ref = "mpAndroidChart" }
+
+# Glide para imágenes
+glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
+glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", version.ref = "glide" }
+
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

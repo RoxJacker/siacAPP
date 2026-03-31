@@ -266,7 +266,7 @@ class Event : RealmObject {
             "emergencia" -> "Emergencia"
             "usuario_ok" -> "Usuario OK"
             "ubicacion" -> "Ubicación registrada"
-            else -> tipo.capitalize()
+            else -> tipo.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
         }
 
         val nivelTexto = if (nivel.isNotEmpty()) " ($nivel)" else ""

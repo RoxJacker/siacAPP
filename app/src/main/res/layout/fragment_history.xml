@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -9,45 +10,41 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="20dp">
+        android:padding="24dp">
 
-        <!-- Header -->
+        <!-- Header Premium -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="📊 Historial"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:fontFamily="sans-serif-medium"
+            android:text="@string/history_title"
+            style="@style/TextAppearance.SIAC.Title"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <!-- Estadísticas resumen -->
+        <!-- Resumen de Hoy (Glassmorphism) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardStats"
+            style="@style/Widget.SIAC.Card.Glass"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
+            android:layout_marginTop="24dp"
             app:layout_constraintTop_toBottomOf="@id/tvTitle">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@drawable/bg_gradient_main"
-                android:padding="20dp">
+                android:padding="24dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Resumen de Hoy"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_white"
+                    android:text="@string/history_summary_today"
+                    android:textSize="14sp"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.1"
+                    android:textColor="@color/text_primary"
                     android:fontFamily="sans-serif-medium" />
 
                 <GridLayout
@@ -55,7 +52,7 @@
                     android:layout_height="wrap_content"
                     android:columnCount="2"
                     android:rowCount="2"
-                    android:layout_marginTop="16dp">
+                    android:layout_marginTop="20dp">
 
                     <!-- Promedio FC -->
                     <LinearLayout
@@ -65,29 +62,9 @@
                         android:orientation="vertical"
                         android:gravity="center"
                         android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="💓"
-                            android:textSize="32sp" />
-
-                        <TextView
-                            android:id="@+id/tvAvgHr"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="72"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_white"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Promedio FC"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_white_secondary" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icon_heartbeat" android:textSize="32sp" />
+                        <TextView android:id="@+id/tvAvgHr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_avg_hr_placeholder" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/primary_light" android:layout_marginTop="4dp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_avg_hr_label" android:textSize="10sp" android:textColor="@color/text_secondary" />
                     </LinearLayout>
 
                     <!-- Alertas -->
@@ -98,32 +75,12 @@
                         android:orientation="vertical"
                         android:gravity="center"
                         android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="⚠️"
-                            android:textSize="32sp" />
-
-                        <TextView
-                            android:id="@+id/tvAlerts"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="0"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_white"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Alertas"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_white_secondary" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icon_warning" android:textSize="32sp" />
+                        <TextView android:id="@+id/tvAlerts" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_alerts_placeholder" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/status_critica_start" android:layout_marginTop="4dp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_alerts_label" android:textSize="10sp" android:textColor="@color/text_secondary" />
                     </LinearLayout>
 
-                    <!-- Tiempo activo -->
+                    <!-- Tiempo Monitoreo -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -131,32 +88,12 @@
                         android:orientation="vertical"
                         android:gravity="center"
                         android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="⏱️"
-                            android:textSize="32sp" />
-
-                        <TextView
-                            android:id="@+id/tvActiveTime"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="6h"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_white"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Monitoreo"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_white_secondary" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icon_timer" android:textSize="32sp" />
+                        <TextView android:id="@+id/tvActiveTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_monitoring_placeholder" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/text_primary" android:layout_marginTop="4dp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_monitoring_label" android:textSize="10sp" android:textColor="@color/text_secondary" />
                     </LinearLayout>
 
-                    <!-- Eventos -->
+                    <!-- Registros -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -164,195 +101,83 @@
                         android:orientation="vertical"
                         android:gravity="center"
                         android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="📝"
-                            android:textSize="32sp" />
-
-                        <TextView
-                            android:id="@+id/tvEvents"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="12"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_white"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Registros"
-                            android:textSize="12sp"
-                            android:textColor="@color/text_white_secondary" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icon_note" android:textSize="32sp" />
+                        <TextView android:id="@+id/tvEvents" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_records_placeholder" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/text_primary" android:layout_marginTop="4dp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/history_records_label" android:textSize="10sp" android:textColor="@color/text_secondary" />
                     </LinearLayout>
-
                 </GridLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Lista de eventos recientes -->
+        <!-- Gráfico de Tendencias -->
+        <TextView
+            android:id="@+id/tvChartTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/history_trend_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:layout_marginTop="32dp"
+            app:layout_constraintTop_toBottomOf="@id/cardStats"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardChart"
+            style="@style/Widget.SIAC.Card.Glass"
+            android:layout_width="match_parent"
+            android:layout_height="300dp"
+            android:layout_marginTop="16dp"
+            app:layout_constraintTop_toBottomOf="@id/tvChartTitle">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggleTimeRange"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    app:singleSelection="true"
+                    app:checkedButton="@id/btnWeek">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnToday" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:text="@string/history_today" android:textSize="11sp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnWeek" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:text="@string/history_week" android:textSize="11sp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnMonth" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:text="@string/history_month" android:textSize="11sp" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <com.github.mikephil.charting.charts.LineChart
+                    android:id="@+id/lineChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="16dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Eventos Recientes (Lista Premium) -->
         <TextView
             android:id="@+id/tvRecentTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Eventos Recientes"
+            android:text="@string/history_recent_events"
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
-            android:fontFamily="sans-serif-medium"
-            android:layout_marginTop="24dp"
-            app:layout_constraintTop_toBottomOf="@id/cardStats"
+            android:layout_marginTop="32dp"
+            app:layout_constraintTop_toBottomOf="@id/cardChart"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <!-- Evento 1 -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardEvent1"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvHistory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:layout_constraintTop_toBottomOf="@id/tvRecentTitle">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="✅"
-                    android:textSize="32sp" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Frecuencia cardíaca normal"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Hace 5 minutos • 72 BPM"
-                        android:textSize="14sp"
-                        android:textColor="@color/text_secondary"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Evento 2 -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardEvent2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:layout_constraintTop_toBottomOf="@id/cardEvent1">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🏃"
-                    android:textSize="32sp" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Actividad física detectada"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Hace 1 hora • 95 BPM"
-                        android:textSize="14sp"
-                        android:textColor="@color/text_secondary"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Evento 3 -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardEvent3"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:layout_constraintTop_toBottomOf="@id/cardEvent2">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="😴"
-                    android:textSize="32sp" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Periodo de descanso"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Hace 3 horas • 58 BPM"
-                        android:textSize="14sp"
-                        android:textColor="@color/text_secondary"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            tools:listitem="@layout/item_trip"
+            app:layout_constraintTop_toBottomOf="@id/tvRecentTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

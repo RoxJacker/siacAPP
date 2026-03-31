@@ -1,12 +1,18 @@
 package com.roxana.app.ui.dashboard
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import com.roxana.app.ui.BaseActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.roxana.app.R
 import com.roxana.app.data.repository.SensorDataRepository
 import com.roxana.app.databinding.ActivityDashboardBinding
+import com.roxana.app.ui.animation.AnimationPreferences
+import com.roxana.app.ui.animation.playScreenEnterAnimation
 import com.roxana.app.ui.dashboard.fragments.*
 
 /**
@@ -18,11 +24,23 @@ import com.roxana.app.ui.dashboard.fragments.*
  * - Animaciones de entrada/salida fluidas
  * - Monitoreo de datos de sensores desde el reloj
  */
-class DashboardActivity : AppCompatActivity() {
+class DashboardActivity : BaseActivity() {
 
     private lateinit var binding: ActivityDashboardBinding
     private var currentFragment: Fragment? = null
+    private var currentTabIndex = 0
     private lateinit var sensorDataRepository: SensorDataRepository
+    private val smsPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(
+                this,
+                getString(R.string.dashboard_sms_permission_required),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,12 +51,15 @@ class DashboardActivity : AppCompatActivity() {
         
         binding = ActivityDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.playScreenEnterAnimation()
 
         // Inicializar repositorio de datos de sensores
         sensorDataRepository = SensorDataRepository(this)
         
         // Iniciar monitoreo de datos del reloj
         sensorDataRepository.startMonitoring("user_watch", lifecycleScope)
+
+        requestSmsPermissionIfNeeded()
 
         // Cargar fragment inicial con animación
         if (savedInstanceState == null) {
@@ -50,20 +71,28 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
-            val fragment = when (item.itemId) {
-                R.id.nav_home -> HomeFragment()
-                R.id.nav_map -> MapFragment()
-                R.id.nav_settings -> SettingsFragment()
-                R.id.nav_profile -> ProfileFragment()
-                R.id.nav_history -> HistoryFragment()
-                else -> HomeFragment()
+            val (fragment, targetIndex) = when (item.itemId) {
+                R.id.nav_home -> HomeFragment() to 0
+                R.id.nav_map -> MapFragment() to 1
+                R.id.nav_settings -> SettingsFragment() to 2
+                R.id.nav_profile -> ProfileFragment() to 3
+                R.id.nav_history -> HistoryFragment() to 4
+                else -> HomeFragment() to 0
             }
             
             // Solo cargar si es diferente al fragment actual
             if (currentFragment?.javaClass != fragment.javaClass) {
-                loadFragment(fragment, true)
+                val isForward = targetIndex > currentTabIndex
+                loadFragment(fragment, true, isForward)
+                currentTabIndex = targetIndex
             }
             true
+        }
+    }
+
+    private fun requestSmsPermissionIfNeeded() {
+        if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+            smsPermissionLauncher.launch(Manifest.permission.SEND_SMS)
         }
     }
 
@@ -72,16 +101,17 @@ class DashboardActivity : AppCompatActivity() {
      * @param fragment Fragment a cargar
      * @param animate Si debe aplicar animaciones de transición
      */
-    private fun loadFragment(fragment: Fragment, animate: Boolean) {
+    private fun loadFragment(fragment: Fragment, animate: Boolean, isForward: Boolean = true) {
         val transaction = supportFragmentManager.beginTransaction()
         
         // Aplicar animaciones personalizadas
         if (animate) {
+            val transition = AnimationPreferences.fragmentTransition(this, isForward)
             transaction.setCustomAnimations(
-                R.anim.fade_in,      // enter
-                R.anim.fade_out,     // exit
-                R.anim.fade_in,      // popEnter
-                R.anim.fade_out      // popExit
+                transition[0],
+                transition[1],
+                transition[2],
+                transition[3]
             )
         }
         
@@ -92,8 +122,9 @@ class DashboardActivity : AppCompatActivity() {
         currentFragment = fragment
     }
     
-    override fun onDestroy() {
-        super.onDestroy()
-        sensorDataRepository.close()
-    }
+    // No cerrar sensorDataRepository aquí para evitar cierre de Realm inesperado
+    // override fun onDestroy() {
+    //     super.onDestroy()
+    //     sensorDataRepository.close()
+    // }
 }

@@ -5,11 +5,21 @@ import android.util.Log
 import com.google.android.gms.wearable.*
 import com.roxana.app.data.datalayer.DataLayerConstants.CAPABILITY_WEAR_APP
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_ALERT_TYPE_CONFIG
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_ALERT_DURATION
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_BLOOD_TYPE
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_CONTACT_NAME
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_CONTACT_PHONE
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_FALL_DETECTION_ENABLED
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HIGH_HR_ENABLED
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HR_HIGH
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HR_LOW
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_LOW_HR_ENABLED
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_MONITOR_MODE
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_MONITOR_INTERVAL
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_MOVEMENT_THRESHOLD
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_NOTIFICATIONS_ENABLED
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_SENSITIVITY
+import com.roxana.app.data.datalayer.DataLayerConstants.KEY_VIBRATION_ENABLED
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_ALERT_ACKNOWLEDGED
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_EMERGENCY_CONTACT
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_MEDICAL_DATA
@@ -87,12 +97,32 @@ class PhoneDataSender(private val context: Context) {
      * @param sensitivity Sensibilidad de detección de fatiga (1 = menos sensible, 5 = más sensible)
      * @param alertType Tipo de alerta: "visual", "sonora", o "ambas"
      * @param monitorMode Modo de monitoreo: "automatico" o "manual"
+     * @param hrHigh Umbral superior de HR
+     * @param hrLow Umbral inferior de HR
+     * @param movementThreshold Umbral de movimiento
+     * @param monitorInterval Intervalo de monitoreo (segundos)
+     * @param alertDuration Duración de alerta (segundos)
+     * @param notificationsEnabled Notificaciones habilitadas
+     * @param highHrEnabled Alerta de HR alta habilitada
+     * @param lowHrEnabled Alerta de HR baja habilitada
+     * @param fallDetectionEnabled Detección de caídas habilitada
+     * @param vibrationEnabled Vibración habilitada
      * @return true si se sincronizó correctamente
      */
     suspend fun syncUserSettings(
         sensitivity: Int,
         alertType: String,
-        monitorMode: String
+        monitorMode: String,
+        hrHigh: Int,
+        hrLow: Int,
+        movementThreshold: Float,
+        monitorInterval: Int,
+        alertDuration: Int,
+        notificationsEnabled: Boolean,
+        highHrEnabled: Boolean,
+        lowHrEnabled: Boolean,
+        fallDetectionEnabled: Boolean,
+        vibrationEnabled: Boolean
     ): Boolean {
         return try {
             // Creamos un PutDataRequest con la configuración
@@ -102,6 +132,16 @@ class PhoneDataSender(private val context: Context) {
                     putInt(KEY_SENSITIVITY, sensitivity)
                     putString(KEY_ALERT_TYPE_CONFIG, alertType)
                     putString(KEY_MONITOR_MODE, monitorMode)
+                    putInt(KEY_HR_HIGH, hrHigh)
+                    putInt(KEY_HR_LOW, hrLow)
+                    putFloat(KEY_MOVEMENT_THRESHOLD, movementThreshold)
+                    putInt(KEY_MONITOR_INTERVAL, monitorInterval)
+                    putInt(KEY_ALERT_DURATION, alertDuration)
+                    putBoolean(KEY_NOTIFICATIONS_ENABLED, notificationsEnabled)
+                    putBoolean(KEY_HIGH_HR_ENABLED, highHrEnabled)
+                    putBoolean(KEY_LOW_HR_ENABLED, lowHrEnabled)
+                    putBoolean(KEY_FALL_DETECTION_ENABLED, fallDetectionEnabled)
+                    putBoolean(KEY_VIBRATION_ENABLED, vibrationEnabled)
                     putLong("timestamp", System.currentTimeMillis())  // Para forzar actualización
                 }.toByteArray()
             }

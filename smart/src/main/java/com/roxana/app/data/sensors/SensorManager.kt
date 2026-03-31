@@ -6,6 +6,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager as AndroidSensorManager
 import android.util.Log
+import java.util.ArrayDeque
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,9 +28,9 @@ import kotlinx.coroutines.flow.asStateFlow
 class SensorManager(context: Context) {
 
     private val TAG = "SensorManager"
-
     // SensorManager nativo de Android que da acceso a todos los sensores del dispositivo
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as AndroidSensorManager
+    private val prefs = context.getSharedPreferences("wear_prefs", Context.MODE_PRIVATE)
 
     // Referencia al sensor específico de frecuencia cardíaca
     // Si el dispositivo no tiene este sensor, esta variable será null
@@ -45,6 +46,10 @@ class SensorManager(context: Context) {
 
     private val _movement = MutableStateFlow(0f)
     val movement: StateFlow<Float> = _movement.asStateFlow()
+
+    // Promedio móvil simple para suavizar lecturas de HR y reducir falsos positivos.
+    private val hrWindow = ArrayDeque<Int>()
+    private var hrSum = 0
 
     // Bandera para saber si el monitoreo está activo
     private var isMonitoring = false
@@ -144,6 +149,7 @@ class SensorManager(context: Context) {
         }
     }
 
+
     /**
      * Inicia el monitoreo de sensores.
      *
@@ -230,7 +236,6 @@ class SensorManager(context: Context) {
             // no estaba registrado, así que no necesitamos verificaciones adicionales
             sensorManager.unregisterListener(heartRateListener)
             sensorManager.unregisterListener(accelerometerListener)
-
             // Reseteamos los valores a cero
             _heartRate.value = 0
             _movement.value = 0f
@@ -242,6 +247,7 @@ class SensorManager(context: Context) {
             Log.e(TAG, "Error al detener monitoreo: ${e.message}", e)
         }
     }
+
 
     /**
      * Calcula el nivel de fatiga basado en HR y movimiento.
@@ -255,11 +261,61 @@ class SensorManager(context: Context) {
      * - Otros casos = normal
      */
     fun calcularNivelFatiga(hr: Int, movimiento: Float): String {
+        val settings = readSettings()
+        val avgHr = recordHrSample(hr)
+        val sensitivityOffset = (settings.sensitivity - 3) * 5
+        val hrHigh = (settings.hrHigh + sensitivityOffset).coerceAtLeast(110)
+        val hrCritical = (hrHigh + 20).coerceAtMost(200)
+        val hrLow = (settings.hrLow - sensitivityOffset).coerceAtLeast(35)
+        val lowMovement = movimiento < settings.movementThreshold
+        val leveMovement = movimiento < settings.movementThreshold + 0.5f
+
         return when {
-            hr == 0 -> "normal"
-            hr > 160 && movimiento < 1.0f -> "critica"
-            hr > 140 && movimiento < 1.5f -> "leve"
+            avgHr == 0 -> "normal"
+            settings.lowHrEnabled && avgHr <= hrLow && lowMovement -> "critica"
+            settings.highHrEnabled && avgHr >= hrCritical && lowMovement -> "critica"
+            settings.highHrEnabled && avgHr >= hrHigh && leveMovement -> "leve"
             else -> "normal"
         }
+    }
+
+    private data class WearSettings(
+        val sensitivity: Int,
+        val hrHigh: Int,
+        val hrLow: Int,
+        val movementThreshold: Float,
+        val highHrEnabled: Boolean,
+        val lowHrEnabled: Boolean
+    )
+
+    private fun readSettings(): WearSettings {
+        val sensitivity = prefs.getInt("sensitivity", 3)
+        val hrHigh = prefs.getInt("hr_high", 130) // Conduccion: umbral base para fatiga leve
+        val hrLow = prefs.getInt("hr_low", 50)
+        val movementThreshold = prefs.getFloat("movement_threshold", 2.0f)
+        val highHrEnabled = prefs.getBoolean("high_hr_enabled", true)
+        val lowHrEnabled = prefs.getBoolean("low_hr_enabled", true)
+        return WearSettings(
+            sensitivity = sensitivity,
+            hrHigh = hrHigh,
+            hrLow = hrLow,
+            movementThreshold = movementThreshold,
+            highHrEnabled = highHrEnabled,
+            lowHrEnabled = lowHrEnabled
+        )
+    }
+
+    private fun recordHrSample(hr: Int): Int {
+        if (hr <= 0) return 0
+        if (hrWindow.size >= HR_WINDOW_SIZE) {
+            hrSum -= hrWindow.removeFirst()
+        }
+        hrWindow.addLast(hr)
+        hrSum += hr
+        return hrSum / hrWindow.size
+    }
+
+    private companion object {
+        private const val HR_WINDOW_SIZE = 10
     }
 }

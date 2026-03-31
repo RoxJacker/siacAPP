@@ -1,57 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material Design 3 - Paleta Principal -->
-    <color name="primary">#1E88E5</color>
-    <color name="primary_dark">#1565C0</color>
-    <color name="primary_light">#64B5F6</color>
-    <color name="accent">#FF4081</color>
-    <color name="accent_light">#FF80AB</color>
+        <!-- Colores agregados para cumplir con lint y evitar crashes (de values-night) -->
+        <color name="background_gradient_start">#121212</color>
+        <color name="background_gradient_end">#1E1E1E</color>
+        <color name="status_critica">#FF5252</color>
+        <color name="shadow_light">#20FFFFFF</color>
+    <!-- Midnight Guard - Premium Palette (Slate & Indigo) -->
+    <color name="primary">#6366F1</color>
+    <color name="primary_dark">#4F46E5</color>
+    <color name="primary_light">#818CF8</color>
+    <color name="accent">#F59E0B</color>
+    <color name="accent_light">#FCD34D</color>
     
-    <!-- Colores de fondo modernos -->
-    <color name="background_gradient_start">#F5F7FA</color>
-    <color name="background_gradient_end">#E8EAF6</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="surface_variant">#F5F5F5</color>
+    <!-- Backgrounds & Surfaces (Glassmorphism foundations) -->
+    <color name="background">#0F172A</color>
+    <color name="surface">#1E293B</color>
+    <color name="surface_variant">#334155</color>
+    <color name="surface_glass">#20FFFFFF</color>
+    <color name="surface_glass_stroke">#40FFFFFF</color>
     
-    <!-- Estados de Salud - Gradientes -->
-    <color name="status_normal_start">#4CAF50</color>
-    <color name="status_normal_end">#81C784</color>
-    <color name="status_leve_start">#FF9800</color>
-    <color name="status_leve_end">#FFB74D</color>
-    <color name="status_critica_start">#F44336</color>
-    <color name="status_critica_end">#EF5350</color>
+    <!-- Health Status - Vibrant Neon Colors -->
+    <color name="status_normal_start">#10B981</color>
+    <color name="status_normal_end">#34D399</color>
+    <color name="status_leve_start">#F59E0B</color>
+    <color name="status_leve_end">#FBBF24</color>
+    <color name="status_critica_start">#EF4444</color>
+    <color name="status_critica_end">#F87171</color>
     
-    <!-- Colores de HR (Frecuencia Cardíaca) -->
-    <color name="hr_normal">#2196F3</color>
-    <color name="hr_elevated">#FF9800</color>
-    <color name="hr_high">#F44336</color>
-    <color name="hr_inactive">#9E9E9E</color>
+    <!-- Heart Rate Monitoring -->
+    <color name="hr_normal">#10B981</color>
+    <color name="hr_elevated">#F59E0B</color>
+    <color name="hr_high">#EF4444</color>
+    <color name="hr_inactive">#475569</color>
     
-    <!-- Bottom Navigation -->
-    <color name="bottom_nav_selected">#1E88E5</color>
-    <color name="bottom_nav_unselected">#757575</color>
+    <!-- Navigation -->
+    <color name="bottom_nav_selected">#6366F1</color>
+    <color name="bottom_nav_unselected">#64748B</color>
     
-    <!-- Textos -->
-    <color name="text_primary">#000000</color>
-    <color name="text_secondary">#424242</color>
-    <color name="text_hint">#9E9E9E</color>
+    <!-- Typography (High Contrast) -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_hint">#64748B</color>
     <color name="text_white">#FFFFFF</color>
-    <color name="text_white_secondary">#EEEEEE</color>
+    <color name="text_white_secondary">#E2E8F0</color>
     
-    <!-- Fondos -->
-    <color name="background">#F5F7FA</color>
-    <color name="divider">#E0E0E0</color>
+    <!-- States & Connections -->
+    <color name="connected">#10B981</color>
+    <color name="disconnected">#EF4444</color>
+    <color name="connecting">#F59E0B</color>
     
-    <!-- Estados -->
-    <color name="status_critica">#F44336</color>
-    
-    <!-- Sombras y Overlays -->
-    <color name="shadow_light">#10000000</color>
-    <color name="shadow_medium">#30000000</color>
-    <color name="overlay_dark">#80000000</color>
-    
-    <!-- Conexión y Estados -->
-    <color name="connected">#4CAF50</color>
-    <color name="disconnected">#F44336</color>
-    <color name="connecting">#FF9800</color>
+    <!-- Decorative & Shadows -->
+    <color name="shadow_premium">#40000000</color>
+    <color name="overlay_glass">#1AFFFFFF</color>
+    <color name="divider">#1E293B</color>
+    <!-- Sombra para círculo de frecuencia cardíaca -->
+    <color name="shadow_medium">#33000000</color>
 </resources>

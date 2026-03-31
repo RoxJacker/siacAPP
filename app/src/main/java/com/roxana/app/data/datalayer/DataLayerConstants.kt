@@ -54,6 +54,7 @@ object DataLayerConstants {
     const val KEY_HEART_RATE = "heart_rate"
     const val KEY_HR_TIMESTAMP = "hr_timestamp"
 
+
     // Movimiento (acelerómetro)
     const val KEY_MOVEMENT_X = "movement_x"
     const val KEY_MOVEMENT_Y = "movement_y"
@@ -82,6 +83,16 @@ object DataLayerConstants {
     const val KEY_SENSITIVITY = "sensitivity"  // Sensibilidad: 1-5
     const val KEY_ALERT_TYPE_CONFIG = "alert_type_config"  // "visual", "sonora", "ambas"
     const val KEY_MONITOR_MODE = "monitor_mode"  // "automatico", "manual"
+    const val KEY_HR_HIGH = "hr_high"
+    const val KEY_HR_LOW = "hr_low"
+    const val KEY_MOVEMENT_THRESHOLD = "movement_threshold"
+    const val KEY_MONITOR_INTERVAL = "monitor_interval"
+    const val KEY_ALERT_DURATION = "alert_duration"
+    const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
+    const val KEY_HIGH_HR_ENABLED = "high_hr_enabled"
+    const val KEY_LOW_HR_ENABLED = "low_hr_enabled"
+    const val KEY_FALL_DETECTION_ENABLED = "fall_detection_enabled"
+    const val KEY_VIBRATION_ENABLED = "vibration_enabled"
 
     // Contacto de emergencia
     const val KEY_CONTACT_NAME = "contact_name"

@@ -1,7 +1,9 @@
 package com.roxana.app
 
 import android.app.Application
+import android.content.Context
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import com.roxana.app.data.database.RealmConfig
 
 /**
@@ -33,6 +35,27 @@ class SiacApplication : Application() {
 
         Log.d(TAG, "Iniciando aplicación SIAC...")
 
+        // Inicializar Google Places SDK (evita crash en AutocompleteActivity)
+        try {
+            val apiKey = com.roxana.app.BuildConfig.MAPS_API_KEY
+            val context = applicationContext
+            val clazz = Class.forName("com.google.android.libraries.places.api.Places")
+            val isInitializedMethod = clazz.getMethod("isInitialized")
+            val initializeMethod = clazz.getMethod("initialize", Context::class.java, String::class.java)
+            val initialized = isInitializedMethod.invoke(null) as Boolean
+            if (!initialized) {
+                initializeMethod.invoke(null, context, apiKey)
+                Log.d(TAG, "Google Places inicializado correctamente")
+            } else {
+                Log.d(TAG, "Google Places ya estaba inicializado")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error inicializando Google Places: ${e.message}")
+        }
+
+        // Aplicar modo oscuro según preferencias guardadas
+        applyDarkModePreference()
+
         // Inicializamos Realm (la base de datos)
         val realmInicializado = RealmConfig.initialize(this)
 
@@ -57,6 +80,22 @@ class SiacApplication : Application() {
         // - Etc.
 
         Log.d(TAG, "Aplicación SIAC lista")
+    }
+    
+    /**
+     * Aplica el modo oscuro según las preferencias guardadas del usuario
+     */
+    private fun applyDarkModePreference() {
+        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val isDarkMode = prefs.getBoolean("dark_mode", false)
+        
+        if (isDarkMode) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        }
+        
+        Log.d(TAG, "Modo oscuro: ${if (isDarkMode) "Activado" else "Desactivado"}")
     }
 
     /**

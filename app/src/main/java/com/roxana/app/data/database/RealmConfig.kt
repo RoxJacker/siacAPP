@@ -18,7 +18,7 @@ object RealmConfig {
      * Conexión string de MongoDB Atlas
      */
     const val MONGODB_URI = "mongodb+srv://Cesar2004:Omar2004@sensordht11.c6kijxx.mongodb.net/?appName=SensorDHT11"
-    const val DATABASE_NAME = "siac"
+    const val DATABASE_NAME = "siac2"
     const val COLLECTION_NAME = "user"
 
     /**

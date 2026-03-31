@@ -7,7 +7,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import com.roxana.app.ui.BaseActivity
 import com.google.android.gms.wearable.DataMap
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
@@ -16,7 +16,6 @@ import com.roxana.app.R
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_FATIGUE_LEVEL
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HEART_RATE
 import com.roxana.app.data.datalayer.DataLayerConstants.KEY_HR
-import com.roxana.app.data.datalayer.DataLayerConstants.KEY_MOVEMENT
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_HR_DATA
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_SENSOR_COMBINED
 
@@ -26,7 +25,7 @@ import com.roxana.app.data.datalayer.DataLayerConstants.PATH_SENSOR_COMBINED
  * 1) Broadcasts emitidos por PhoneDataListenerService
  * 2) Listener directo del MessageClient (Data Layer)
  */
-class BpmActivity : AppCompatActivity() {
+class BpmActivity : BaseActivity() {
 
     private lateinit var tvTitle: TextView
     private lateinit var tvBpm: TextView
@@ -81,9 +80,9 @@ class BpmActivity : AppCompatActivity() {
         tvStatus = findViewById(R.id.tvConnStatus)
         tvLastUpdate = findViewById(R.id.tvLastUpdateBpm)
 
-        tvBpm.text = "--"
-        tvStatus.text = "Esperando datos del reloj..."
-        tvLastUpdate.text = "Sin actualizaciones"
+        tvBpm.text = getString(R.string.placeholder_dash)
+        tvStatus.text = getString(R.string.bpm_waiting_watch_data)
+        tvLastUpdate.text = getString(R.string.bpm_no_updates)
 
         // Cargar último HR de caché para mostrar algo de inmediato
         val prefs = getSharedPreferences("sensor_cache", MODE_PRIVATE)
@@ -92,6 +91,7 @@ class BpmActivity : AppCompatActivity() {
         if (cachedHr > 0) {
             updateHr(cachedHr, cachedTs, source = "CACHE")
         }
+
     }
 
     override fun onResume() {
@@ -124,14 +124,15 @@ class BpmActivity : AppCompatActivity() {
         if (hr > 0) {
             lastHr = hr
             tvBpm.text = hr.toString()
-            tvStatus.text = "Conectado • Fuente: $source"
+            tvStatus.text = getString(R.string.bpm_connected_source, source)
             val diffSec = (System.currentTimeMillis() - timestamp) / 1000
             val freshness = when {
-                diffSec < 5 -> "ahora"
-                diffSec < 60 -> "hace ${diffSec}s"
-                else -> "hace ${diffSec/60}m"
+                diffSec < 5 -> getString(R.string.time_now)
+                diffSec < 60 -> getString(R.string.time_seconds_ago, diffSec)
+                else -> getString(R.string.time_minutes_ago, diffSec / 60)
             }
-            tvLastUpdate.text = "Última actualización: $freshness"
+            tvLastUpdate.text = getString(R.string.bpm_last_update_format, freshness)
         }
     }
+
 }

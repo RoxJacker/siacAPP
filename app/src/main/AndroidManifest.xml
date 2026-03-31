@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
+    <!-- Cámara para foto de perfil -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Notificaciones -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -46,7 +49,7 @@
         <!-- TODO: Reemplaza con tu API Key real de Google Cloud Console -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="TU_API_KEY_AQUI" />
+            android:value="${MAPS_API_KEY}" />
 
         <!-- ========== ACTIVIDADES DE LA APP ========== -->
 
@@ -128,6 +131,21 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
 
+        <!-- Historial de viajes del conductor -->
+        <activity
+            android:name=".ui.history.DrivingHistoryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- ========== SERVICIOS ========== -->
+        
+        <!-- Servicio de detección automática de conducción -->
+        <service
+            android:name=".data.services.DrivingDetectionService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
         <!-- ========== SERVICIO DE ESCUCHA DEL DATA LAYER ========== -->
         <!-- Este servicio es CRÍTICO: recibe todos los mensajes del reloj -->
         <service
@@ -154,6 +172,16 @@
         <meta-data
             android:name="com.google.android.wearable.CAPABILITY_DECLARATION"
             android:resource="@xml/phone_capabilities" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 

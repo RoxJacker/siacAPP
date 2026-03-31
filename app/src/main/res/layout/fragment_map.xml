@@ -16,7 +16,7 @@
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="📍 Ubicación"
+            android:text="@string/map_title"
             android:textSize="28sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
@@ -24,7 +24,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <!-- Mapa placeholder -->
+        <!-- Mapa real (Google Maps) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardMap"
             android:layout_width="match_parent"
@@ -34,45 +34,23 @@
             app:cardElevation="8dp"
             app:layout_constraintTop_toBottomOf="@id/tvTitle">
 
-            <FrameLayout
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/mapFragmentContainer"
+                android:name="com.google.android.gms.maps.SupportMapFragment"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_gradient_main">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🗺️"
-                        android:textSize="64sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Mapa en tiempo real"
-                        android:textSize="18sp"
-                        android:textColor="@color/text_white"
-                        android:fontFamily="sans-serif-medium"
-                        android:layout_marginTop="12dp" />
-
-                </LinearLayout>
-            </FrameLayout>
+                android:layout_height="match_parent" />
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Información de ubicación -->
+
+        <!-- Tarjeta de información y acciones -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            app:cardBackgroundColor="@color/surface"
             app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
+            app:cardElevation="6dp"
             app:layout_constraintTop_toBottomOf="@id/cardMap">
 
             <LinearLayout
@@ -81,10 +59,16 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
+
+
+
+
+
+                <!-- Información de ubicación -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ubicación Actual"
+                    android:text="@string/map_current_location"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
@@ -106,7 +90,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="📌"
+                        android:text="@string/icon_pin"
                         android:textSize="24sp" />
 
                     <LinearLayout
@@ -120,7 +104,7 @@
                             android:id="@+id/tvLatitud"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Latitud: --"
+                            android:text="@string/map_lat_placeholder"
                             android:textSize="14sp"
                             android:textColor="@color/text_secondary" />
 
@@ -128,7 +112,7 @@
                             android:id="@+id/tvLongitud"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Longitud: --"
+                            android:text="@string/map_lng_placeholder"
                             android:textSize="14sp"
                             android:textColor="@color/text_secondary"
                             android:layout_marginTop="4dp" />
@@ -140,7 +124,7 @@
                     android:id="@+id/btnRefreshLocation"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="Actualizar Ubicación"
+                    android:text="@string/map_refresh"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:backgroundTint="@color/primary"
@@ -149,6 +133,7 @@
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

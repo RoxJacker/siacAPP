@@ -63,10 +63,6 @@ dependencies {
     // Esta biblioteca permite enviar mensajes y sincronizar datos entre el reloj y el teléfono
     implementation(libs.play.services.wearable)
 
-    // Health Services - Para leer sensores del Galaxy Watch 6
-    // Esta API nos da acceso a HR (frecuencia cardíaca) y acelerómetro de forma optimizada
-    implementation(libs.androidx.health.services.client)
-
     // Permisos y sensores - Para solicitar permisos en Compose de forma elegante
     implementation(libs.accompanist.permissions)
 
@@ -92,5 +88,8 @@ dependencies {
     // ViewModel en Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
+    // Fragment 1.3.6+ requerido para registerForActivityResult
+    implementation("androidx.fragment:fragment-ktx:1.6.2")
 
 }

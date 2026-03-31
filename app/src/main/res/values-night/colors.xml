@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material Design 3 - Paleta Principal Modo Oscuro (Azul Vibrante y Naranja) -->
+    <color name="primary">#4D94FF</color>
+    <color name="primary_dark">#0047B3</color>
+    <color name="primary_light">#80B3FF</color>
+    <color name="accent">#FF9940</color>
+    <color name="accent_light">#FFB366</color>
+    
+    <!-- Colores de fondo modo oscuro -->
+    <color name="background_gradient_start">#121212</color>
+    <color name="background_gradient_end">#1E1E1E</color>
+    <color name="surface">#1E1E1E</color>
+    <color name="surface_variant">#2C2C2C</color>
+    
+    <!-- Estados de Salud - Gradientes más brillantes para modo oscuro -->
+    <color name="status_normal_start">#4CAF50</color>
+    <color name="status_normal_end">#81C784</color>
+    <color name="status_leve_start">#FFB300</color>
+    <color name="status_leve_end">#FFD54F</color>
+    <color name="status_critica_start">#FF5252</color>
+    <color name="status_critica_end">#FF6B6B</color>
+    
+    <!-- Colores de HR (Frecuencia Cardíaca) - Más brillantes -->
+    <color name="hr_normal">#4CAF50</color>
+    <color name="hr_elevated">#FFB300</color>
+    <color name="hr_high">#FF5252</color>
+    <color name="hr_inactive">#757575</color>
+    
+    <!-- Bottom Navigation modo oscuro -->
+    <color name="bottom_nav_selected">#4D94FF</color>
+    <color name="bottom_nav_unselected">#9E9E9E</color>
+    
+    <!-- Textos modo oscuro -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B3B3B3</color>
+    <color name="text_hint">#808080</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_white_secondary">#E0E0E0</color>
+    
+    <!-- Fondos -->
+    <color name="background">#121212</color>
+    <color name="divider">#3D3D3D</color>
+    
+    <!-- Estados -->
+    <color name="status_critica">#FF5252</color>
+    
+    <!-- Sombras y Overlays más sutiles en modo oscuro -->
+    <color name="shadow_light">#20FFFFFF</color>
+    <color name="shadow_medium">#40FFFFFF</color>
+</resources>

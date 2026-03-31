@@ -9,7 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 
 /**
- * Ayudante para solicitar permisos de sensores corporales en Wear OS.
+ * Ayudante para solicitar permisos de sensores y ubicacion en Wear OS.
  */
 class HealthPermissionsHelper(private val activity: ComponentActivity) {
 
@@ -46,7 +46,8 @@ class HealthPermissionsHelper(private val activity: ComponentActivity) {
         private val REQUIRED_PERMISSIONS = arrayOf(
             Manifest.permission.BODY_SENSORS,
             Manifest.permission.ACTIVITY_RECOGNITION,
-            Manifest.permission.ACCESS_FINE_LOCATION
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
         )
     }
 }

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Fondo degradado -->
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M0,0h108v108h-108z"/>
+    
+    <path
+        android:fillColor="#3B82F6"
+        android:pathData="M0,0h108v108h-108z"
+        android:fillType="evenOdd"
+        android:alpha="0.5"/>
+    
+    <!-- Círculo exterior (reloj) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#60A5FA"
+        android:strokeWidth="3"
+        android:pathData="M54,20 A34,34 0 1,1 54,20 z"/>
+    
+    <!-- Corazón -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M54,45 
+            C54,45 44,35 38,35 
+            C32,35 28,39 28,45 
+            C28,55 40,67 54,77 
+            C68,67 80,55 80,45 
+            C80,39 76,35 70,35 
+            C64,35 54,45 54,45 z"/>
+    
+    <!-- Línea de pulso dentro del corazón -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,53 L45,53 L47,48 L50,58 L53,46 L55,56 L58,53 L68,53"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+    
+    <!-- Iniciales SIAC -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,84 L46,92 L50,92 L50,88 L46,88 L46,84 M46,84 L50,84 M52,84 L52,92 M54,84 L58,92 M58,84 L54,92 M60,84 L64,84 L64,88 L60,88 L60,92 L64,92"/>
+</vector>

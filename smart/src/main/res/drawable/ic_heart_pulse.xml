@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de corazón latiendo para el launcher -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Corazón principal -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M54,40 
+            C54,40 38,24 26,24 
+            C14,24 6,32 6,44 
+            C6,60 26,80 54,102 
+            C82,80 102,60 102,44 
+            C102,32 94,24 82,24 
+            C70,24 54,40 54,40 z"/>
+    
+    <!-- Destello blanco -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,50 L40,50 L45,38 L52,68 L58,35 L62,60 L68,50 L88,50"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:alpha="0.9"/>
+</vector>

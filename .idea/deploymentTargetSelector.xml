@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="smart">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-11-28T20:29:32.698793100Z">
+        <DropdownSelection timestamp="2026-03-17T18:13:09.675760200Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Default" identifier="serial=172.20.10.6:46707;connection=f7733cf0" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=18500bb3" />
             </handle>
           </Target>
         </DropdownSelection>
@@ -15,10 +15,10 @@
       </SelectionState>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-11-28T20:18:39.498403600Z">
+        <DropdownSelection timestamp="2026-03-11T18:10:42.496554700Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Default" identifier="serial=172.20.10.4:34139;connection=b0e4a117" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=RFAX50968HB" />
             </handle>
           </Target>
         </DropdownSelection>
