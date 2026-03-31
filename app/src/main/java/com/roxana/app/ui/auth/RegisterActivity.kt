@@ -104,12 +104,20 @@ class RegisterActivity : BaseActivity() {
             binding.etNombre.error = getString(R.string.register_error_name_no_numbers)
             return false
         }
+        if (nombre.trim().length < 2 || nombre.trim().length > 25) {
+            binding.etNombre.error = getString(R.string.register_error_name_length, 2, 25)
+            return false
+        }
         if (apellido.isBlank()) {
             binding.etApellido.error = getString(R.string.register_error_last_name_required)
             return false
         }
         if (!nameRegex.matches(apellido.trim())) {
             binding.etApellido.error = getString(R.string.register_error_last_name_no_numbers)
+            return false
+        }
+        if (apellido.trim().length < 2 || apellido.trim().length > 25) {
+            binding.etApellido.error = getString(R.string.register_error_last_name_length, 2, 25)
             return false
         }
         if (email.isBlank()) {

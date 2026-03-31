@@ -44,6 +44,44 @@ class LoginActivity : BaseActivity() {
             startActivity(Intent(this, RegisterActivity::class.java))
             applyOpenTransition()
         }
+
+        binding.tvForgotPassword.setOnClickListener {
+            mostrarDialogoRecuperarContrasena()
+        }
+    }
+
+    private fun mostrarDialogoRecuperarContrasena() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_forgot_password, null)
+        val etEmail = dialogView.findViewById<android.widget.EditText>(R.id.etForgotPasswordEmail)
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setPositiveButton(R.string.forgot_password_send, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            val btn = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            btn.setOnClickListener {
+                val email = etEmail.text.toString().trim()
+                if (email.isBlank()) {
+                    etEmail.error = getString(R.string.login_error_email_required)
+                    return@setOnClickListener
+                }
+                lifecycleScope.launch {
+                    btn.isEnabled = false
+                    val ok = authRepository.forgotPassword(email)
+                    btn.isEnabled = true
+                    if (ok) {
+                        Toast.makeText(this@LoginActivity, getString(R.string.forgot_password_success), Toast.LENGTH_LONG).show()
+                        dialog.dismiss()
+                    } else {
+                        Toast.makeText(this@LoginActivity, getString(R.string.forgot_password_error), Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun validarCampos(email: String, password: String): Boolean {

@@ -14,6 +14,11 @@ import org.mongodb.kbson.ObjectId
  * pero solo uno puede ser el contacto principal.
  */
 class EmergencyContact : RealmObject {
+    /**
+     * Email del contacto de emergencia.
+     * Se usará para enviar alertas por correo electrónico.
+     */
+    var email: String = ""
 
     /**
      * Identificador único de este contacto.
@@ -104,12 +109,14 @@ class EmergencyContact : RealmObject {
         nombre: String,
         telefono: String,
         relacion: String,
+        email: String,
         esPrincipal: Boolean = false
     ) : this() {
         this.id_usuario = idUsuario
         this.nombre = nombre
         this.telefono = formatearTelefono(telefono)
         this.relacion = relacion
+        this.email = email
         this.es_principal = esPrincipal
         this.fecha_agregado = System.currentTimeMillis()
     }

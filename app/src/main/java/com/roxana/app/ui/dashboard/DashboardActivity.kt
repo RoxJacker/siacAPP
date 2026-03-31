@@ -42,6 +42,18 @@ class DashboardActivity : BaseActivity() {
         }
     }
 
+    private val callPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(
+                this,
+                "Se requiere permiso de llamadas para emergencias.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
@@ -60,6 +72,7 @@ class DashboardActivity : BaseActivity() {
         sensorDataRepository.startMonitoring("user_watch", lifecycleScope)
 
         requestSmsPermissionIfNeeded()
+        requestCallPermissionIfNeeded()
 
         // Cargar fragment inicial con animación
         if (savedInstanceState == null) {
@@ -71,15 +84,18 @@ class DashboardActivity : BaseActivity() {
 
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
-            val (fragment, targetIndex) = when (item.itemId) {
-                R.id.nav_home -> HomeFragment() to 0
-                R.id.nav_map -> MapFragment() to 1
-                R.id.nav_settings -> SettingsFragment() to 2
-                R.id.nav_profile -> ProfileFragment() to 3
-                R.id.nav_history -> HistoryFragment() to 4
-                else -> HomeFragment() to 0
+            val pair: Pair<Fragment, Int> = when (item.itemId) {
+                R.id.nav_home -> Pair(HomeFragment(), 0)
+                R.id.nav_map -> Pair(MapFragment(), 1)
+                R.id.nav_settings -> Pair(SettingsFragment(), 2)
+                R.id.nav_profile -> Pair(ProfileFragment(), 3)
+                R.id.nav_history -> Pair(HistoryFragment(), 4)
+                else -> Pair(HomeFragment(), 0)
             }
-            
+
+            val fragment = pair.first
+            val targetIndex = pair.second
+
             // Solo cargar si es diferente al fragment actual
             if (currentFragment?.javaClass != fragment.javaClass) {
                 val isForward = targetIndex > currentTabIndex
@@ -96,6 +112,12 @@ class DashboardActivity : BaseActivity() {
         }
     }
 
+    private fun requestCallPermissionIfNeeded() {
+        if (checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
+        }
+    }
+
     /**
      * Carga un fragment con animaciones suaves
      * @param fragment Fragment a cargar
@@ -103,7 +125,7 @@ class DashboardActivity : BaseActivity() {
      */
     private fun loadFragment(fragment: Fragment, animate: Boolean, isForward: Boolean = true) {
         val transaction = supportFragmentManager.beginTransaction()
-        
+
         // Aplicar animaciones personalizadas
         if (animate) {
             val transition = AnimationPreferences.fragmentTransition(this, isForward)
@@ -114,14 +136,14 @@ class DashboardActivity : BaseActivity() {
                 transition[3]
             )
         }
-        
+
         transaction
             .replace(R.id.fragmentContainer, fragment)
             .commit()
-        
+
         currentFragment = fragment
     }
-    
+
     // No cerrar sensorDataRepository aquí para evitar cierre de Realm inesperado
     // override fun onDestroy() {
     //     super.onDestroy()

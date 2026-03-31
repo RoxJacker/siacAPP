@@ -44,6 +44,7 @@ class ContactRepository {
         nombre: String,
         telefono: String,
         relacion: String,
+        email: String,
         esPrincipal: Boolean = false
     ): Boolean {
         return try {
@@ -56,7 +57,7 @@ class ContactRepository {
                     contactosAnteriores.forEach { it.es_principal = false }
                 }
 
-                val contacto = EmergencyContact(userId, nombre, telefono, relacion, esPrincipal)
+                val contacto = EmergencyContact(userId, nombre, telefono, relacion, email, esPrincipal)
                 copyToRealm(contacto)
 
                 Log.d(TAG, "Contacto agregado: $nombre")
@@ -76,6 +77,7 @@ class ContactRepository {
         nombre: String? = null,
         telefono: String? = null,
         relacion: String? = null,
+        email: String? = null,
         esPrincipal: Boolean? = null
     ): Boolean {
         return try {
@@ -97,6 +99,7 @@ class ContactRepository {
                     nombre?.let { contacto.nombre = it }
                     telefono?.let { contacto.telefono = it }
                     relacion?.let { contacto.relacion = it }
+                    email?.let { contacto.email = it }
                     esPrincipal?.let { contacto.es_principal = it }
 
                     Log.d(TAG, "Contacto actualizado")

@@ -1,3 +1,4 @@
+
 package com.roxana.app.data.remote
 
 import okhttp3.MultipartBody
@@ -9,6 +10,12 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 
 interface ApiService {
+    // Recuperación de contraseña
+    @POST("api/auth/forgot-password")
+    suspend fun forgotPassword(@Body request: ForgotPasswordRequest): ForgotPasswordResponse
+
+    @POST("api/auth/reset-password")
+    suspend fun resetPassword(@Body request: ResetPasswordRequest): ResetPasswordResponse
 
     @POST("api/auth/register")
     suspend fun register(@Body request: RegisterRequest): Unit

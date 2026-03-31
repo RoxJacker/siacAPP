@@ -1,12 +1,29 @@
+
+
 package com.roxana.app.data.remote
 
 import android.util.Log
 import com.roxana.app.data.session.SessionManager
 
-class AuthRemoteRepository(private val sessionManager: SessionManager) {
+data class ForgotPasswordRequest(val email: String)
+data class ForgotPasswordResponse(val message: String)
+data class ResetPasswordRequest(val token: String, val password: String)
+data class ResetPasswordResponse(val message: String)
 
-    private val api = ApiClient.create(sessionManager)
+class AuthRemoteRepository(private val sessionManager: SessionManager) {
+    private val api: ApiService = ApiClient.create(sessionManager)
     private val tag = "AuthRemoteRepository"
+
+    suspend fun forgotPassword(email: String): Boolean {
+        return try {
+            val response = api.forgotPassword(ForgotPasswordRequest(email))
+            Log.d(tag, "Forgot password response: ${response.message}")
+            true
+        } catch (e: Exception) {
+            Log.e(tag, "Error forgotPassword: ${e.message}", e)
+            false
+        }
+    }
 
     suspend fun register(request: RegisterRequest): Boolean {
         return try {

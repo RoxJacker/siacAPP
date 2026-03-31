@@ -261,20 +261,12 @@ class SensorManager(context: Context) {
      * - Otros casos = normal
      */
     fun calcularNivelFatiga(hr: Int, movimiento: Float): String {
-        val settings = readSettings()
         val avgHr = recordHrSample(hr)
-        val sensitivityOffset = (settings.sensitivity - 3) * 5
-        val hrHigh = (settings.hrHigh + sensitivityOffset).coerceAtLeast(110)
-        val hrCritical = (hrHigh + 20).coerceAtMost(200)
-        val hrLow = (settings.hrLow - sensitivityOffset).coerceAtLeast(35)
-        val lowMovement = movimiento < settings.movementThreshold
-        val leveMovement = movimiento < settings.movementThreshold + 0.5f
-
         return when {
             avgHr == 0 -> "normal"
-            settings.lowHrEnabled && avgHr <= hrLow && lowMovement -> "critica"
-            settings.highHrEnabled && avgHr >= hrCritical && lowMovement -> "critica"
-            settings.highHrEnabled && avgHr >= hrHigh && leveMovement -> "leve"
+            avgHr >= 80 -> "critica"
+            avgHr in 73..79 -> "leve"
+            avgHr < 73 -> "normal"
             else -> "normal"
         }
     }

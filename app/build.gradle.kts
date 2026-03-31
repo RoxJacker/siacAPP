@@ -36,9 +36,22 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "CALLMEBOT_API_KEY", "\"$callMeBotApiKey\"")
-        buildConfigField("String", "API_BASE_URL", "\"https://backend1-production-9668.up.railway.app/\"")
         buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
         manifestPlaceholders.put("MAPS_API_KEY", mapsApiKey)
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:4000/\"")
+        }
+        release {
+            buildConfigField("String", "API_BASE_URL", "\"https://backend1-production-9668.up.railway.app/\"")
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
 
     buildTypes {

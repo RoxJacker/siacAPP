@@ -94,7 +94,9 @@ class Settings : RealmObject {
      *
      * Para un prototipo, 160 es un valor medio razonable.
      */
-    var umbral_hr_alto: Int = 160
+    // Adultos (18+): normal 60-100, alerta >100, crítica >120
+    var umbral_hr_alto: Int = 100 // Alerta si HR > 100 BPM
+    var umbral_hr_critico: Int = 120 // Crítica si HR > 120 BPM
 
     /**
      * Umbral inferior de frecuencia cardíaca en latidos por minuto (bpm).
@@ -104,7 +106,7 @@ class Settings : RealmObject {
      * Valores típicos durante actividad: 80-100 bpm
      * Para un prototipo, 60 es seguro como límite inferior.
      */
-    var umbral_hr_bajo: Int = 60
+    var umbral_hr_bajo: Int = 60 // Alerta si HR < 60 BPM
 
     /**
      * Umbral de movimiento para considerar que el usuario está activo.

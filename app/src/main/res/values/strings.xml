@@ -1,5 +1,14 @@
 <resources>
-    <string name="app_name">SIAC</string>
+    <!-- Recuperación de contraseña -->
+    <string name="forgot_password_title">Recuperar contraseña</string>
+    <string name="forgot_password_message">Ingresa tu correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.</string>
+    <string name="forgot_password_email_hint">Correo electrónico</string>
+    <string name="forgot_password_send">Enviar instrucciones</string>
+    <string name="forgot_password_success">Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.</string>
+    <string name="forgot_password_error">Ocurrió un error al solicitar el restablecimiento. Intenta de nuevo.</string>
+    <string name="register_error_name_length">El nombre debe tener entre %1$d y %2$d letras</string>
+    <string name="register_error_last_name_length">El apellido debe tener entre %1$d y %2$d letras</string>
+    <string name="app_name">Sistema Inteligente de Asistencia en Conducción</string>
 
     <string name="icon_heart">❤️</string>
     <string name="icon_runner">🏃</string>
@@ -25,7 +34,7 @@
 
     <string name="placeholder_dash">--</string>
 
-    <string name="login_app_description">Sistema Inteligente de Asistencia Cardíaca</string>
+    <string name="login_app_description">Sistema Inteligente de Asistencia en Conducción</string>
     <string name="login_title">Iniciar Sesión</string>
     <string name="login_email_hint">Correo electrónico</string>
     <string name="login_password_hint">Contraseña</string>
@@ -48,6 +57,7 @@
     <string name="register_password_min">Mínimo 8 caracteres</string>
     <string name="register_hint_confirm_password">Confirmar contraseña</string>
     <string name="register_terms_text">Acepto los términos y la privacidad</string>
+    <string name="register_terms_long">Términos y Condiciones\n\nAl registrarte aceptas los términos de uso y la política de privacidad de SIAC. \n\n- Uso de datos: La aplicación recopila datos de frecuencia cardíaca y eventos de conducción con el fin de brindar alertas y análisis.\n- Contactos de emergencia: En situaciones críticas se podrá notificar a los contactos registrados.\n- Limitaciones: SIAC no reemplaza atención médica profesional.\n\nLee la política completa en nuestro sitio web o contacta soporte para más información.</string>
     <string name="register_button">Crear Cuenta</string>
     <string name="register_have_account">¿Ya tienes cuenta? </string>
     <string name="register_login_link">Iniciar Sesión</string>
@@ -139,7 +149,7 @@
     <string name="settings_animation_ultra">Ultra</string>
     <string name="settings_animation_cinematic">Cinemático</string>
     <string name="settings_about_title">Acerca de</string>
-    <string name="settings_about_description">Sistema Inteligente de\nAsistencia Cardíaca</string>
+    <string name="settings_about_description">Sistema Inteligente de\nAsistencia en Conducción</string>
     <string name="settings_version">Versión 1.0.0</string>
     <string name="settings_logout">Cerrar Sesión</string>
 
@@ -176,6 +186,7 @@
     <string name="trip_avg_hr_placeholder">75 BPM</string>
     <string name="trip_alerts_placeholder">0 alertas</string>
     <string name="trip_view_report">Ver Reporte</string>
+    <string name="trip_emergency_call">Llamada de emergencia realizada</string>
 
     <string name="hello_world">Hello World!</string>
 

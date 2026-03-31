@@ -66,6 +66,25 @@ class TripsAdapter(
                 trip.avgHeartRate
             )
 
+            // BPM máximo/mínimo
+            binding.tvMaxHeartRate.text = "Max: ${trip.maxHeartRate}"
+            binding.tvMinHeartRate.text = "Min: ${trip.minHeartRate}"
+
+            // Estado del viaje
+            binding.tvTripStatus.text = "Estado: ${when(trip.tripStatus) {
+                "completed" -> "Completado"
+                "in_progress" -> "En progreso"
+                "interrupted" -> "Interrumpido"
+                else -> trip.tripStatus
+            }}"
+
+            // Mostrar ícono si hubo llamada de emergencia
+            if (trip.emergencyCalled) {
+                binding.ivEmergencyCall.visibility = android.view.View.VISIBLE
+            } else {
+                binding.ivEmergencyCall.visibility = android.view.View.GONE
+            }
+
             // Alertas de fatiga
             val alertText = when {
                 trip.fatigueAlertsCount == 0 -> binding.root.context.getString(R.string.trip_alerts_none)

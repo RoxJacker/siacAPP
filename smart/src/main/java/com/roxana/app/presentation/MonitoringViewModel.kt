@@ -22,8 +22,8 @@ data class MonitoringState(
     val movement: Float = 0f,
     val fatigueLevel: String = "normal",
     val isMonitoring: Boolean = false,
-    val sensitivity: Int = 3,
-    val hrHigh: Int = 130, // Conduccion: umbral base para fatiga leve
+    val sensitivity: Int = 1, // Sensibilidad mínima para que los umbrales sean fijos
+    val hrHigh: Int = 76, // Umbral para fatiga leve
     val movementThreshold: Float = 2.0f,
     val alertType: String = "ambas",
     val monitorMode: String = "manual",
@@ -41,7 +41,12 @@ class MonitoringViewModel(application: Application) : AndroidViewModel(applicati
     private var lastAlertLevel: String? = null
     private var lastCollisionAt: Long = 0L
 
-    private val _state = MutableStateFlow(MonitoringState())
+    private val _state = MutableStateFlow(
+        MonitoringState(
+            sensitivity = 1,
+            hrHigh = 76
+        )
+    )
     val state: StateFlow<MonitoringState> = _state
 
     init {

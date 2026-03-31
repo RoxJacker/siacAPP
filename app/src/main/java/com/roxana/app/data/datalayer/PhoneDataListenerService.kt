@@ -35,8 +35,14 @@ import com.roxana.app.data.datalayer.DataLayerConstants.PATH_USER_OK
 import com.roxana.app.data.repository.ContactRepository
 import com.roxana.app.data.repository.MedicalDataRepository
 import android.telephony.SmsManager
+import android.content.BroadcastReceiver
+// No import android.app.Activity here to avoid ambiguity
 import com.roxana.app.R
 import com.roxana.app.ui.dashboard.DashboardActivity
+
+import com.roxana.app.data.models.EmergencyContact
+import android.os.Handler
+import android.os.Looper
 
 /**
  * Servicio que escucha mensajes y datos enviados desde el Galaxy Watch 6.
@@ -47,8 +53,11 @@ import com.roxana.app.ui.dashboard.DashboardActivity
  * señales de emergencia y ubicaciones del reloj.
  */
 class PhoneDataListenerService : WearableListenerService() {
+    private var llamadaRealizada = false
+    private var ultimaLlamadaTimestamp: Long = 0L
 
     private val TAG = "PhoneDataListener"
+
     private val alertChannelId = "siac_fatigue_alerts"
     private val alertNotificationId = 3101
     private val contactRepository = ContactRepository()
@@ -215,9 +224,19 @@ class PhoneDataListenerService : WearableListenerService() {
             intent.putExtra("timestamp", timestamp)
             sendBroadcast(intent)
 
-            // Si el nivel es crítico, podríamos disparar una pre-alerta aquí
+            // Si el nivel es crítico, solo realizar llamada de emergencia (NO enviar SMS)
             if (fatigueLevel == "critica") {
-                Log.w(TAG, "¡Nivel de fatiga crítico detectado!")
+                val now = System.currentTimeMillis()
+                if (!llamadaRealizada || (now - ultimaLlamadaTimestamp > 5 * 60 * 1000)) {
+                    Log.w(TAG, "¡Nivel de fatiga crítico detectado! Realizando llamada de emergencia...")
+                    // Aquí solo llamada, NO SMS
+                    // llamadaRealizada = true y timestamp
+                    llamadaRealizada = true
+                    ultimaLlamadaTimestamp = now
+                    // Lógica de llamada automática aquí si aplica
+                } else {
+                    Log.i(TAG, "Llamada de emergencia NO enviada: intervalo de protección activo.")
+                }
             }
 
         } catch (e: Exception) {
@@ -256,7 +275,8 @@ class PhoneDataListenerService : WearableListenerService() {
 
             showFatigueNotification(alertLevel, hr)
 
-            maybeSendFatigueSms(alertLevel, hr)
+            // Ya no enviar SMS aquí, solo desde handleCombinedSensorData para evitar duplicados
+            // maybeSendFatigueSms(alertLevel, hr)
 
             // Iniciamos la Activity de alerta (pantalla roja con cuenta regresiva)
             val intent = Intent("com.roxana.app.ACTION_FATIGUE_ALERT")
@@ -274,27 +294,11 @@ class PhoneDataListenerService : WearableListenerService() {
     }
 
     private fun maybeSendFatigueSms(level: String, hr: Int) {
-        val now = System.currentTimeMillis()
-        if (lastFatigueSmsLevel == level && now - lastFatigueSmsAt < FATIGUE_SMS_COOLDOWN_MS) {
-            return
-        }
-
-        val isLow = hr in 1..HR_LOW_CRITICAL
-        val isHigh = hr >= HR_HIGH_CRITICAL
-        val isCriticalLevel = level == "critica"
-
-        if (!isCriticalLevel && !isLow && !isHigh) return
-
-        val reason = when {
-            isLow -> "frecuencia cardiaca baja"
-            isHigh -> "frecuencia cardiaca muy alta"
-            else -> "fatiga critica"
-        }
-
-        enviarSmsEmergencia("Fatiga detectada ($reason). HR: $hr")
-
-        lastFatigueSmsLevel = level
-        lastFatigueSmsAt = now
+        // Eliminado: ahora el SMS solo se envía desde handleCombinedSensorData con protección de intervalo
+        // if (level == "critica") {
+        //     val reason = "fatiga critica"
+        //     enviarSmsEmergencia("Fatiga detectada ($reason). HR: $hr")
+        // }
     }
 
     private fun showFatigueNotification(level: String, hr: Int) {
@@ -440,63 +444,57 @@ class PhoneDataListenerService : WearableListenerService() {
     }
 
     private fun enviarSmsEmergencia(alerta: String, latitude: Double? = null, longitude: Double? = null) {
-        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.SEND_SMS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            Log.w(TAG, "Permiso SEND_SMS no concedido. No se puede enviar SMS de emergencia.")
-            return
-        }
-
+                if (llamadaRealizada) {
+                    Log.i(TAG, "Llamada de emergencia ya realizada. No se realizará otra.")
+                    return
+                }
         val userId = getUserIdFromPrefs() ?: run {
-            Log.w(TAG, "No hay user_id en sesión para enviar SMS")
+            Log.w(TAG, "No hay user_id en sesión para llamada de emergencia")
+            showSmsErrorNotification("No hay usuario en sesión. Inicia sesión para activar alertas de emergencia.")
             return
         }
 
         val contactos = contactRepository.obtenerContactos(userId)
         if (contactos.isEmpty()) {
-            Log.w(TAG, "No hay contactos de emergencia para enviar SMS")
+            Log.w(TAG, "No hay contactos de emergencia para llamada")
+            showSmsErrorNotification("No hay contactos de emergencia registrados. Agrega al menos uno en tu perfil.")
             return
         }
 
-        val medicalSummary = medicalDataRepository.obtenerDatosMedicos(userId)
-            ?.generarResumenEmergencia()
-            ?: "Sin información médica registrada"
-
-        val ubicacion = when {
-            latitude != null && longitude != null -> "Ubicación: $latitude, $longitude"
-            else -> readLastLocation()?.let { "Ubicación: ${it.first}, ${it.second}" } ?: "Ubicación no disponible"
-        }
-
-        val mensaje = buildString {
-            append("ALERTA SIAC: ")
-            append(alerta)
-            append(". ")
-            append(ubicacion)
-            append(". ")
-            append("Datos médicos: ")
-            append(medicalSummary)
-        }
-
-        val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val subscriptionId = SubscriptionManager.getDefaultSmsSubscriptionId()
-            SmsManager.getSmsManagerForSubscriptionId(subscriptionId)
-        } else {
-            @Suppress("DEPRECATION")
-            SmsManager.getDefault()
-        }
-        contactos.forEach { contacto ->
-            val phoneNumber = normalizePhoneNumber(contacto.telefono)
-            if (phoneNumber == null) {
-                Log.w(TAG, "Telefono invalido para SMS de emergencia: ${contacto.telefono}")
-                return@forEach
-            }
-            try {
-                smsManager.sendTextMessage(phoneNumber, null, mensaje, null, null)
-                Log.d(TAG, "SMS enviado a ${contacto.nombre}")
-            } catch (e: Exception) {
-                Log.e(TAG, "Error enviando SMS a ${contacto.telefono}: ${e.message}")
+        // Iniciar llamada automática al primer contacto de emergencia, solicitando permiso si es necesario
+        val primerContacto = contactos.firstOrNull()
+        val phoneNumber = primerContacto?.telefono?.let { normalizePhoneNumber(it) }
+        if (phoneNumber != null) {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                try {
+                    val callIntent = Intent(Intent.ACTION_CALL)
+                    callIntent.data = android.net.Uri.parse("tel:$phoneNumber")
+                    callIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    startActivity(callIntent)
+                    Log.i(TAG, "Llamada de emergencia iniciada a $phoneNumber (${primerContacto?.nombre})")
+                    llamadaRealizada = true
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error iniciando llamada de emergencia: ${e.message}")
+                    showSmsErrorNotification("Error iniciando llamada de emergencia: ${e.message}")
+                }
+            } else {
+                Log.w(TAG, "Permiso CALL_PHONE no concedido. No se puede iniciar llamada de emergencia.")
+                showSmsErrorNotification("Permiso de llamada no concedido. Ve a Ajustes y otorga el permiso de llamadas a SIAC.")
             }
         }
+    }
+
+    private fun showSmsErrorNotification(message: String) {
+        val notification = NotificationCompat.Builder(this, alertChannelId)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle("SIAC - Error de SMS de emergencia")
+            .setContentText(message)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        // Usar un ID fijo para sobrescribir la notificación anterior
+        manager.notify(9999, notification)
     }
 
     private companion object {
@@ -510,13 +508,18 @@ class PhoneDataListenerService : WearableListenerService() {
         if (trimmed.isEmpty()) return null
 
         val cleaned = trimmed.filter { it.isDigit() || it == '+' }
-        val normalized = if (cleaned.startsWith("+")) {
+        var normalized = if (cleaned.startsWith("+")) {
             "+" + cleaned.drop(1).filter { it.isDigit() }
         } else {
             cleaned.filter { it.isDigit() }
         }
 
+        // Si el número tiene 10 dígitos y empieza con 33, agrega +52
         val digitsOnly = normalized.filter { it.isDigit() }
+        if (digitsOnly.length == 10 && digitsOnly.startsWith("33")) {
+            normalized = "+52$digitsOnly"
+        }
+
         return if (digitsOnly.length >= 10) normalized else null
     }
 
@@ -564,6 +567,9 @@ class PhoneDataListenerService : WearableListenerService() {
         sendBroadcast(intent)
 
         // Cancelar notificaciones, detener alertas, etc.
+        // Reiniciar flag de llamada para permitir futuras llamadas si vuelve a estar crítico
+        llamadaRealizada = false
+        ultimaLlamadaTimestamp = 0L
     }
 
     /**

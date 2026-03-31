@@ -1,4 +1,7 @@
+
 package com.roxana.app.ui.dashboard.fragments
+
+import com.google.android.material.textfield.TextInputEditText
 
 import android.content.Intent
 import android.net.Uri
@@ -601,6 +604,12 @@ class ProfileFragment : Fragment() {
 
         container.addView(nombreInput)
         container.addView(telefonoInput)
+        // Campo de email
+        val emailInput = TextInputEditText(requireContext()).apply {
+            hint = "Email de emergencia"
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        }
+        container.addView(emailInput)
         container.addView(relacionInput)
         container.addView(principalCheck)
 
@@ -615,10 +624,15 @@ class ProfileFragment : Fragment() {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val nombre = nombreInput.text.toString().trim()
                 val telefono = telefonoInput.text.toString().trim()
+                val email = emailInput.text.toString().trim()
                 val relacion = relacionInput.text.toString().trim()
 
-                if (nombre.isBlank() || telefono.isBlank() || relacion.isBlank()) {
+                if (nombre.isBlank() || telefono.isBlank() || relacion.isBlank() || email.isBlank()) {
                     Toast.makeText(requireContext(), getString(R.string.profile_contact_fields_required), Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                    Toast.makeText(requireContext(), "Email inválido", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
 
@@ -628,6 +642,7 @@ class ProfileFragment : Fragment() {
                         nombre = nombre,
                         telefono = telefono,
                         relacion = relacion,
+                        email = email,
                         esPrincipal = principalCheck.isChecked
                     )
 

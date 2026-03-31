@@ -91,6 +91,22 @@
                     android:textSize="14sp"
                     android:textColor="@color/text_secondary"
                     android:layout_marginTop="4dp" />
+                <TextView
+                    android:id="@+id/tvMaxHeartRate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Max: --"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_hint"
+                    android:layout_marginTop="2dp" />
+                <TextView
+                    android:id="@+id/tvMinHeartRate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Min: --"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_hint"
+                    android:layout_marginTop="2dp" />
             </LinearLayout>
 
             <!-- Score -->
@@ -127,6 +143,16 @@
             android:layout_marginTop="16dp"
             android:gravity="center_vertical">
 
+            <ImageView
+                android:id="@+id/ivEmergencyCall"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_baseline_local_phone_24"
+                android:contentDescription="@string/trip_emergency_call"
+                android:visibility="gone"
+                android:tint="@color/status_critica_start"
+                android:layout_marginEnd="8dp" />
+
             <com.google.android.material.button.MaterialButton
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -145,6 +171,15 @@
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary"
                 android:layout_marginStart="4dp" />
+
+            <TextView
+                android:id="@+id/tvTripStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Estado: --"
+                android:textSize="12sp"
+                android:textColor="@color/text_hint"
+                android:layout_marginEnd="8dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"

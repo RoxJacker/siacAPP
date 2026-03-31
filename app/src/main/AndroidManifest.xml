@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
+    <!-- Llamadas telefónicas para emergencias -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+
     <!-- Cámara para foto de perfil -->
     <uses-permission android:name="android.permission.CAMERA" />
 
