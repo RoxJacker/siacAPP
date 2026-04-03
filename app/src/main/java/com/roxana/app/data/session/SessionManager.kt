@@ -14,10 +14,21 @@ class SessionManager(context: Context) {
             .apply()
     }
 
+    fun saveUserProfile(name: String, lastName: String, email: String) {
+        prefs.edit()
+            .putString(KEY_USER_NAME, name)
+            .putString(KEY_USER_LAST_NAME, lastName)
+            .putString(KEY_USER_EMAIL, email)
+            .apply()
+    }
+
     fun clearSession() {
         prefs.edit()
             .remove(KEY_USER_ID)
             .remove(KEY_TOKEN)
+            .remove(KEY_USER_NAME)
+            .remove(KEY_USER_LAST_NAME)
+            .remove(KEY_USER_EMAIL)
             .apply()
     }
 
@@ -25,8 +36,17 @@ class SessionManager(context: Context) {
 
     fun getToken(): String? = prefs.getString(KEY_TOKEN, null)
 
+    fun getUserName(): String? = prefs.getString(KEY_USER_NAME, null)
+
+    fun getUserLastName(): String? = prefs.getString(KEY_USER_LAST_NAME, null)
+
+    fun getUserEmail(): String? = prefs.getString(KEY_USER_EMAIL, null)
+
     companion object {
         private const val KEY_USER_ID = "user_id"
         private const val KEY_TOKEN = "auth_token"
+        private const val KEY_USER_NAME = "user_name"
+        private const val KEY_USER_LAST_NAME = "user_last_name"
+        private const val KEY_USER_EMAIL = "user_email"
     }
 }

@@ -5,14 +5,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Gradiente de fondo rojo para app de salud cardíaca -->
+    <!-- Fondo teal-blue para una identidad más limpia y moderna -->
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:angle="135"
-                android:endColor="#E53935"
-                android:startColor="#EF5350"
+                android:endColor="#2F80ED"
+                android:startColor="#1B9AAA"
                 android:type="linear" />
         </aapt:attr>
     </path>
+
+    <path
+        android:fillColor="#1FFFFFFF"
+        android:pathData="M54,18a36,36 0 1,1 0,72a36,36 0 1,1 0,-72z"
+        android:alpha="0.16" />
 </vector>

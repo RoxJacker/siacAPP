@@ -107,13 +107,14 @@ class MapFragment : Fragment() {
             showToast("Selecciona el destino usando el autocompletado")
             return
         }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val originStr = "${start.latitude},${start.longitude}"
                 val destStr = "${dest.latitude},${dest.longitude}"
                 val response = withContext(kotlinx.coroutines.Dispatchers.IO) {
                     directionsApi.getRoute(originStr, destStr, directionsApiKey)
                 }
+                if (!isAdded || _binding == null) return@launch
                 if (response.isSuccessful) {
                     val body = response.body()
                     val polyline = body?.routes?.firstOrNull()?.overview_polyline?.points
@@ -133,6 +134,7 @@ class MapFragment : Fragment() {
                     }
                 }
             } catch (e: Exception) {
+                if (!isAdded || _binding == null) return@launch
                 withContext(kotlinx.coroutines.Dispatchers.Main) {
                     showToast("Error al buscar la ubicación o ruta")
                 }
@@ -142,6 +144,7 @@ class MapFragment : Fragment() {
 
     private fun drawRoutePolyline(routePoints: List<com.google.android.gms.maps.model.LatLng>, start: com.google.android.gms.maps.model.LatLng, destLatLng: com.google.android.gms.maps.model.LatLng) {
         val map = googleMap ?: return
+        val safeContext = context ?: return
         map.clear()
         currentMarker = map.addMarker(
             com.google.android.gms.maps.model.MarkerOptions()
@@ -156,14 +159,14 @@ class MapFragment : Fragment() {
         map.addPolyline(
             com.google.android.gms.maps.model.PolylineOptions()
                 .addAll(routePoints)
-                .color(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary))
+                .color(androidx.core.content.ContextCompat.getColor(safeContext, R.color.primary))
                 .width(8f)
         )
         map.animateCamera(CameraUpdateFactory.newLatLngZoom(start, 13f))
     }
 
     private fun showToast(msg: String) {
-        android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_SHORT).show()
+        context?.let { android.widget.Toast.makeText(it, msg, android.widget.Toast.LENGTH_SHORT).show() }
     }
 
     private fun setupMap() {

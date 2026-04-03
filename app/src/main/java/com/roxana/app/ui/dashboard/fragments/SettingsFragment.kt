@@ -1,24 +1,34 @@
 package com.roxana.app.ui.dashboard.fragments
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.roxana.app.R
+import com.roxana.app.data.remote.ProfileRemoteRepository
+import com.roxana.app.data.session.SessionManager
 import com.roxana.app.ui.animation.AnimationPreferences
 import com.roxana.app.ui.animation.AnimationProfile
 import com.roxana.app.ui.animation.applyCloseTransition
 import com.roxana.app.databinding.FragmentSettingsBinding
 import com.roxana.app.ui.animation.playScreenEnterAnimation
+import com.roxana.app.ui.auth.LoginActivity
+import com.google.firebase.auth.FirebaseAuth
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
+    private lateinit var sessionManager: SessionManager
+    private lateinit var profileRepository: ProfileRemoteRepository
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
@@ -28,10 +38,14 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.root.playScreenEnterAnimation()
+
+        sessionManager = SessionManager(requireContext())
+        profileRepository = ProfileRemoteRepository(sessionManager)
         
         setupDarkModeSwitch()
         setupAnimationProfileSelector()
         setupLogoutButton()
+        setupDeleteAccountButton()
     }
     
     private fun setupDarkModeSwitch() {
@@ -83,14 +97,51 @@ class SettingsFragment : Fragment() {
     
     private fun setupLogoutButton() {
         binding.btnLogout.setOnClickListener {
-            // Cerrar sesión
-            val prefs = requireActivity().getSharedPreferences("session", Context.MODE_PRIVATE)
-            prefs.edit().clear().apply()
+            FirebaseAuth.getInstance().signOut()
+            sessionManager.clearSession()
             
-            // Volver a login
-            requireActivity().finish()
-            requireActivity().applyCloseTransition()
+            goToLogin()
         }
+    }
+
+    private fun setupDeleteAccountButton() {
+        binding.btnDeleteAccount.setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.settings_delete_account_title))
+                .setMessage(getString(R.string.settings_delete_account_message))
+                .setPositiveButton(getString(R.string.common_delete)) { _, _ ->
+                    lifecycleScope.launch {
+                        val currentBinding = _binding ?: return@launch
+                        currentBinding.btnDeleteAccount.isEnabled = false
+                        val deleted = profileRepository.deleteProfile()
+                        _binding?.btnDeleteAccount?.isEnabled = true
+
+                        if (!isAdded) return@launch
+
+                        if (deleted) {
+                            FirebaseAuth.getInstance().signOut()
+                            sessionManager.clearSession()
+                            context?.let {
+                                Toast.makeText(it, getString(R.string.settings_delete_account_success), Toast.LENGTH_SHORT).show()
+                            }
+                            goToLogin()
+                        } else {
+                            context?.let {
+                                Toast.makeText(it, getString(R.string.settings_delete_account_error), Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                }
+                .setNegativeButton(getString(R.string.common_cancel), null)
+                .show()
+        }
+    }
+
+    private fun goToLogin() {
+        val activity = activity ?: return
+        startActivity(Intent(activity, LoginActivity::class.java))
+        activity.finish()
+        activity.applyCloseTransition()
     }
 
     override fun onDestroyView() {

@@ -57,6 +57,7 @@ class HomeFragment : Fragment() {
     // Variables para animaciones
     private var currentHeartRate = 0
     private var startTime: Long = 0
+    private var activeTimeRunnable: Runnable? = null
     private lateinit var motionSpec: MotionSpec
     private val dateFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
@@ -65,6 +66,8 @@ class HomeFragment : Fragment() {
      */
     private val sensorDataReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            if (!isAdded) return
+
             intent?.let { i ->
                 when (i.action) {
                     "com.roxana.app.ACTION_SENSOR_UPDATE" -> {
@@ -309,13 +312,17 @@ class HomeFragment : Fragment() {
      * Inicia el contador de tiempo activo
      */
     private fun startActiveTimeCounter() {
-        tvActiveTime.postDelayed(object : Runnable {
+        val runnable = object : Runnable {
             override fun run() {
+                if (!isAdded) return
                 val elapsedMinutes = (System.currentTimeMillis() - startTime) / 1000 / 60
                 tvActiveTime.text = getString(R.string.home_active_time_format, elapsedMinutes)
                 tvActiveTime.postDelayed(this, 60000) // Actualizar cada minuto
             }
-        }, 1000)
+        }
+
+        activeTimeRunnable = runnable
+        tvActiveTime.postDelayed(runnable, 1000)
     }
 
     override fun onResume() {
@@ -342,10 +349,17 @@ class HomeFragment : Fragment() {
     override fun onPause() {
         super.onPause()
 
+        activeTimeRunnable?.let { tvActiveTime.removeCallbacks(it) }
         try {
             requireActivity().unregisterReceiver(sensorDataReceiver)
         } catch (e: IllegalArgumentException) {
             // El receiver ya fue desregistrado
         }
+    }
+
+    override fun onDestroyView() {
+        activeTimeRunnable?.let { tvActiveTime.removeCallbacks(it) }
+        activeTimeRunnable = null
+        super.onDestroyView()
     }
 }

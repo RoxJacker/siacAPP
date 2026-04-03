@@ -3,44 +3,38 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    
-    <!-- Corazón blanco con onda de frecuencia cardíaca -->
     <group
-        android:scaleX="0.8"
-        android:scaleY="0.8"
-        android:translateX="10"
-        android:translateY="10">
-        
-        <!-- Corazón -->
+        android:translateX="8"
+        android:translateY="8">
+
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M54,75 
-                C40,62 30,52 30,42 
-                C30,35 35,30 42,30 
-                C46,30 50,32 54,36 
-                C58,32 62,30 66,30 
-                C73,30 78,35 78,42 
-                C78,52 68,62 54,75 Z"
-            android:strokeWidth="2"
-            android:strokeColor="#FFFFFF"/>
-        
-        <!-- Línea de electrocardiograma sobre el corazón -->
+            android:pathData="M46,18
+                C34,18 24,28 24,40
+                V58
+                C24,70 34,80 46,80
+                H62
+                C74,80 84,70 84,58
+                V40
+                C84,28 74,18 62,18
+                Z"
+            android:alpha="0.95" />
+
         <path
             android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="2.5"
+            android:strokeColor="#1B9AAA"
+            android:strokeWidth="4"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:pathData="M30,54 L42,54 L45,45 L48,63 L51,45 L54,54 L78,54"/>
-            
-        <!-- Pulso/onda adicional en la parte superior -->
+            android:pathData="M34,52 H44 L49,42 L55,62 L60,48 L65,52 H74" />
+
         <path
             android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="2"
+            android:strokeColor="#2F80ED"
+            android:strokeWidth="3"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:pathData="M24,30 L30,30 L33,24 L36,36 L39,24 L42,30 L84,30"
-            android:alpha="0.7"/>
+            android:pathData="M34,38 H43 L46,32 L50,44 L54,32 L58,38 H74"
+            android:alpha="0.75" />
     </group>
 </vector>

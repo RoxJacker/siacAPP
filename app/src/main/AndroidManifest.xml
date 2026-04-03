@@ -73,6 +73,12 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- Restablecer contraseña -->
+        <activity
+            android:name=".ui.auth.ResetPasswordActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- Dashboard (pantalla principal después del login) -->
         <activity
             android:name=".ui.dashboard.DashboardActivity"

@@ -3,6 +3,7 @@ package com.roxana.app.data.remote
 
 import okhttp3.MultipartBody
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -23,11 +24,17 @@ interface ApiService {
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): AuthResponse
 
+    @POST("api/alerts/critical-email")
+    suspend fun sendCriticalAlertEmail(@Body request: CriticalAlertEmailRequest): CriticalAlertEmailResponse
+
     @GET("api/profile")
     suspend fun getProfile(): UserDto
 
     @PUT("api/profile")
     suspend fun updateProfile(@Body request: ProfileUpdateRequest): UserDto
+
+    @DELETE("api/profile")
+    suspend fun deleteProfile()
 
     @GET("api/medical")
     suspend fun getMedical(): MedicalDataDto

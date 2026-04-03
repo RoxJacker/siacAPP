@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     id("io.realm.kotlin") version "2.3.0"
     id("com.google.devtools.ksp") version "2.0.21-1.0.27"
+    id("com.google.gms.google-services")
 }
 
 val callMeBotApiKey = (project.findProperty("CALLMEBOT_API_KEY") as String?)
@@ -42,7 +43,8 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:4000/\"")
+            // Usar siempre el backend desplegado en Railway también en debug
+            buildConfigField("String", "API_BASE_URL", "\"https://backend1-production-9668.up.railway.app/\"")
         }
         release {
             buildConfigField("String", "API_BASE_URL", "\"https://backend1-production-9668.up.railway.app/\"")
@@ -141,4 +143,8 @@ dependencies {
 
     // Google Places - Para el autocompletado de direcciones
     implementation("com.google.android.libraries.places:places:3.3.0")
+
+    // Firebase Auth - Para autenticacion y recuperacion de contrasena
+    implementation(platform("com.google.firebase:firebase-bom:34.11.0"))
+    implementation("com.google.firebase:firebase-auth")
 }

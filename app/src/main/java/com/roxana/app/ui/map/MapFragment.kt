@@ -74,22 +74,28 @@ class MapFragment : Fragment(), OnMapReadyCallback {
     }
 
     private fun getCurrentLocation() {
+        if (!isAdded || _binding == null) return
+
         if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(requireActivity(), arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 100)
             return
         }
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+            val safeBinding = _binding ?: return@addOnSuccessListener
+            if (!isAdded) return@addOnSuccessListener
             if (location != null) {
                 val latLng = LatLng(location.latitude, location.longitude)
                 currentLatLng = latLng
-                binding.tvLatitud.text = getString(R.string.map_lat_placeholder, location.latitude)
-                binding.tvLongitud.text = getString(R.string.map_lng_placeholder, location.longitude)
+                safeBinding.tvLatitud.text = getString(R.string.map_lat_placeholder, location.latitude)
+                safeBinding.tvLongitud.text = getString(R.string.map_lng_placeholder, location.longitude)
                 googleMap?.clear()
                 googleMap?.addMarker(MarkerOptions().position(latLng).title("Tu ubicación actual").icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)))
                 googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15f))
             } else {
-                Toast.makeText(requireContext(), "No se pudo obtener la ubicación", Toast.LENGTH_SHORT).show()
+                context?.let {
+                    Toast.makeText(it, "No se pudo obtener la ubicación", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -97,6 +103,7 @@ class MapFragment : Fragment(), OnMapReadyCallback {
 
     private fun drawRouteToDestination(destLatLng: LatLng) {
         val start = currentLatLng ?: return
+        val safeContext = context ?: return
         googleMap?.clear()
         googleMap?.addMarker(MarkerOptions().position(start).title("Tu ubicación actual").icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)))
         googleMap?.addMarker(MarkerOptions().position(destLatLng).title("Destino"))
@@ -105,7 +112,7 @@ class MapFragment : Fragment(), OnMapReadyCallback {
         val polyline = googleMap?.addPolyline(
             com.google.android.gms.maps.model.PolylineOptions()
                 .add(start, destLatLng)
-                .color(ContextCompat.getColor(requireContext(), R.color.primary))
+                .color(ContextCompat.getColor(safeContext, R.color.primary))
                 .width(8f)
         )
         googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(start, 13f))

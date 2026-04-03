@@ -48,3 +48,14 @@ data class MedicalDataDto(
 data class PhotoResponse(
     val photo_url: String
 )
+
+data class CriticalAlertEmailRequest(
+    val heart_rate: Int,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val timestamp: Long = System.currentTimeMillis()
+)
+
+data class CriticalAlertEmailResponse(
+    val message: String
+)

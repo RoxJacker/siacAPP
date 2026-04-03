@@ -5,104 +5,132 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@color/background">
+    android:overScrollMode="never"
+    android:background="@drawable/bg_gradient_main">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="24dp">
+        android:padding="20dp">
 
-        <!-- Header con Foto de Perfil (Glass, Modern) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardProfile"
-            android:layout_width="match_parent"
+            style="@style/Widget.SIAC.Card.Glass"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="32dp"
-            app:cardElevation="20dp"
-            app:strokeWidth="0dp"
+            android:backgroundTint="@color/surface"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginBottom="12dp"
-            android:backgroundTint="@color/surface_glass">
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@drawable/bg_gradient_login"
-                android:padding="32dp"
-                android:gravity="center">
+                android:padding="22dp">
 
-                <FrameLayout
-                    android:layout_width="120dp"
-                    android:layout_height="120dp">
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        app:cardCornerRadius="60dp"
-                        app:cardElevation="10dp"
-                        app:strokeWidth="3dp"
-                        app:strokeColor="@color/primary_light">
-                        <ImageView
-                            android:id="@+id/ivProfilePhoto"
+                <View
+                    android:layout_width="56dp"
+                    android:layout_height="4dp"
+                    android:background="@color/primary"
+                    android:layout_marginBottom="16dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <FrameLayout
+                        android:layout_width="104dp"
+                        android:layout_height="104dp">
+
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/ic_launcher_foreground"
-                            android:contentDescription="@string/profile_photo_desc" />
-                    </com.google.android.material.card.MaterialCardView>
-                    <!-- Icono de editar eliminado por falta de recurso -->
-                </FrameLayout>
+                            app:cardCornerRadius="52dp"
+                            app:cardElevation="8dp"
+                            app:strokeWidth="2dp"
+                            app:strokeColor="@color/primary_light"
+                            android:backgroundTint="@color/surface_variant">
 
-                <TextView
-                    android:id="@+id/tvUserName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_user_name_placeholder"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_white"
-                    android:layout_marginTop="18dp" />
+                            <ImageView
+                                android:id="@+id/ivProfilePhoto"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/ic_launcher_foreground"
+                                android:contentDescription="@string/profile_photo_desc" />
+                        </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/tvUserEmail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_user_email_placeholder"
-                    android:textSize="15sp"
-                    android:textColor="@color/text_white_secondary"
-                    android:alpha="0.85" />
+                    </FrameLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnChangePhoto"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_change_photo"
-                    android:textSize="13sp"
-                    android:textColor="@color/text_white_secondary"
-                    android:layout_marginTop="10dp" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="16dp">
+
+                        <TextView
+                            android:id="@+id/tvUserName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/profile_user_name_placeholder"
+                            android:textSize="25sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary"
+                            android:fontFamily="sans-serif-medium" />
+
+                        <TextView
+                            android:id="@+id/tvUserEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/profile_user_email_placeholder"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary"
+                            android:fontFamily="sans-serif" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnChangePhoto"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/profile_change_photo"
+                            android:textSize="13sp"
+                            android:textColor="@color/accent_light"
+                            app:strokeColor="@color/accent_light"
+                            app:cornerRadius="16dp" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Datos Médicos (Glassmorphism Section) -->
         <TextView
             android:id="@+id/tvMedicalTitle"
+            style="@style/TextAppearance.SIAC.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
             android:text="@string/profile_medical_title"
-            style="@style/TextAppearance.SIAC.Title"
             android:textSize="20sp"
-            android:layout_marginTop="32dp"
+            android:textColor="@color/primary_light"
+            android:fontFamily="sans-serif-medium"
             app:layout_constraintTop_toBottomOf="@id/cardProfile"
             app:layout_constraintStart_toStartOf="parent" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardMedical"
             style="@style/Widget.SIAC.Card.Glass"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:layout_constraintTop_toBottomOf="@id/tvMedicalTitle">
+            android:layout_marginTop="14dp"
+            android:backgroundTint="@color/surface"
+            app:layout_constraintTop_toBottomOf="@id/tvMedicalTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -113,37 +141,264 @@
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="2"
-                    android:layout_marginBottom="16dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_blood_type_label" android:textSize="11sp" android:textColor="@color/text_secondary" />
-                        <TextView android:id="@+id/tvBloodType" android:layout_width="wrap_content" android:layout_height="wrap_content" tools:text="O+" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/status_critica_start" />
+                    android:columnCount="3"
+                    android:layout_marginBottom="14dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_marginEnd="8dp"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardCornerRadius="18dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="1dp"
+                            app:strokeColor="@color/surface_glass_stroke"
+                            android:backgroundTint="@color/surface_variant">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:gravity="center"
+                                android:padding="14dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/profile_blood_type_label"
+                                    android:textSize="11sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:id="@+id/tvBloodType"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    tools:text="O+"
+                                    android:layout_marginTop="6dp"
+                                    android:textSize="17sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/primary_light"
+                                    android:fontFamily="sans-serif-medium" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_height_label" android:textSize="11sp" android:textColor="@color/text_secondary" />
-                        <TextView android:id="@+id/tvHeight" android:layout_width="wrap_content" android:layout_height="wrap_content" tools:text="1.75m" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/primary_light" />
-                        <TextView android:id="@+id/tvWeight" android:layout_width="0dp" android:layout_height="0dp" tools:text="70kg" /> <!-- Invisible but present for ref -->
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardCornerRadius="18dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="1dp"
+                            app:strokeColor="@color/surface_glass_stroke"
+                            android:backgroundTint="@color/surface_variant">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:gravity="center"
+                                android:padding="14dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/profile_height_label"
+                                    android:textSize="11sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:id="@+id/tvHeight"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    tools:text="1.75m"
+                                    android:layout_marginTop="6dp"
+                                    android:textSize="17sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/accent_light"
+                                    android:fontFamily="sans-serif-medium" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:layout_marginStart="8dp"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:cardCornerRadius="18dp"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="1dp"
+                            app:strokeColor="@color/surface_glass_stroke"
+                            android:backgroundTint="@color/surface_variant">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:gravity="center"
+                                android:padding="14dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/profile_weight_label"
+                                    android:textSize="11sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:id="@+id/tvWeight"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    tools:text="70 kg"
+                                    android:layout_marginTop="6dp"
+                                    android:textSize="17sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/primary_light"
+                                    android:fontFamily="sans-serif-medium" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
                 </GridLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_variant" />
-                
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_allergies_hint" android:textSize="11sp" android:textColor="@color/text_secondary" android:layout_marginTop="12dp" />
-                <TextView android:id="@+id/tvAllergies" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textStyle="bold" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/surface_variant" />
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_medications_hint" android:textSize="11sp" android:textColor="@color/text_secondary" android:layout_marginTop="8dp" />
-                <TextView android:id="@+id/tvMedications" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="14dp">
 
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_conditions_hint" android:textSize="11sp" android:textColor="@color/text_secondary" android:layout_marginTop="8dp" />
-                <TextView android:id="@+id/tvConditions" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_allergies_label"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_secondary"
+                        android:fontFamily="sans-serif-medium" />
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_variant" android:layout_marginTop="16dp" />
+                    <TextView
+                        android:id="@+id/tvAllergies"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
+                </LinearLayout>
 
-                <!-- Contacto Médico Interno -->
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_doctor_hint" android:textSize="11sp" android:textColor="@color/text_secondary" />
-                    <TextView android:id="@+id/tvMedicalDoctor" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" />
-                    <TextView android:id="@+id/tvMedicalPhone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/primary_light" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_medications_label"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_secondary"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:id="@+id/tvMedications"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_conditions_label"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_secondary"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:id="@+id/tvConditions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@color/surface_variant" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_doctor_hint"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_secondary"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:id="@+id/tvMedicalDoctor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:id="@+id/tvMedicalPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/accent_light"
+                        android:textSize="13sp"
+                        android:fontFamily="sans-serif" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -151,22 +406,24 @@
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/profile_edit_medical"
                     android:layout_marginTop="16dp"
-                    app:cornerRadius="12dp" />
-
+                    android:text="@string/profile_edit_medical"
+                    android:textColor="@color/text_primary"
+                    app:cornerRadius="14dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Contactos de Emergencia (RESTORED SECTION) -->
         <LinearLayout
             android:id="@+id/layoutContactTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginTop="32dp"
-            app:layout_constraintTop_toBottomOf="@id/cardMedical">
+            app:layout_constraintTop_toBottomOf="@id/cardMedical"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -174,47 +431,141 @@
                 android:text="@string/profile_emergency_title"
                 style="@style/TextAppearance.SIAC.Title"
                 android:textSize="20sp" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddEmergencyContact"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/profile_add_emergency_contact" />
+                android:text="@string/profile_add_emergency_contact"
+                android:textColor="@color/accent_light" />
         </LinearLayout>
 
-        <!-- Contacto 1 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardContact1"
             style="@style/Widget.SIAC.Card.Glass"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:layout_constraintTop_toBottomOf="@id/layoutContactTitle">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="16dp" android:gravity="center_vertical">
-                <TextView android:layout_width="48dp" android:layout_height="48dp" android:text="@string/icon_profile" android:textSize="24sp" android:gravity="center" android:background="@drawable/bg_hr_circle" android:backgroundTint="@color/surface_glass" />
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="16dp">
-                    <TextView android:id="@+id/tvContact1Name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="@color/text_primary" />
-                    <TextView android:id="@+id/tvContact1Info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_secondary" />
+            app:layout_constraintTop_toBottomOf="@id/layoutContactTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:text="@string/icon_profile"
+                    android:textSize="22sp"
+                    android:gravity="center"
+                    android:background="@drawable/bg_hr_circle"
+                    android:backgroundTint="@color/surface_variant"
+                    android:textColor="@color/primary_light"
+                    android:fontFamily="sans-serif-medium" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="14dp">
+
+                    <TextView
+                        android:id="@+id/tvContact1Name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold"
+                        android:textSize="16sp"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:id="@+id/tvContact1Info"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_secondary"
+                        android:fontFamily="sans-serif" />
                 </LinearLayout>
-                <ImageButton android:id="@+id/btnCallContact1" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/stat_sys_phone_call" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Call" />
+
+                <ImageButton
+                    android:id="@+id/btnCallContact1"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@android:drawable/stat_sys_phone_call"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Call"
+                    android:tint="@color/accent_light" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Contacto 2 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardContact2"
             style="@style/Widget.SIAC.Card.Glass"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:layout_constraintTop_toBottomOf="@id/cardContact1">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="16dp" android:gravity="center_vertical">
-                <TextView android:layout_width="48dp" android:layout_height="48dp" android:text="@string/icon_profile" android:textSize="24sp" android:gravity="center" android:background="@drawable/bg_hr_circle" android:backgroundTint="@color/surface_glass" />
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="16dp">
-                    <TextView android:id="@+id/tvContact2Name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="@color/text_primary" />
-                    <TextView android:id="@+id/tvContact2Info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_secondary" />
+            android:layout_marginTop="10dp"
+            app:layout_constraintTop_toBottomOf="@id/cardContact1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:text="@string/icon_profile"
+                    android:textSize="22sp"
+                    android:gravity="center"
+                    android:background="@drawable/bg_hr_circle"
+                    android:backgroundTint="@color/surface_variant"
+                    android:textColor="@color/primary_light"
+                    android:fontFamily="sans-serif-medium" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="14dp">
+
+                    <TextView
+                        android:id="@+id/tvContact2Name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textStyle="bold"
+                        android:textSize="16sp"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:id="@+id/tvContact2Info"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_secondary"
+                        android:fontFamily="sans-serif" />
                 </LinearLayout>
-                <ImageButton android:id="@+id/btnCallContact2" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/stat_sys_phone_call" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Call" />
+
+                <ImageButton
+                    android:id="@+id/btnCallContact2"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@android:drawable/stat_sys_phone_call"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Call"
+                    android:tint="@color/accent_light" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -223,55 +574,99 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/profile_send_test_sms"
             android:layout_marginTop="16dp"
+            android:text="@string/profile_send_test_sms"
+            android:textColor="@color/accent_light"
+            app:strokeColor="@color/accent_light"
             app:layout_constraintTop_toBottomOf="@id/cardContact2" />
 
-        <!-- Notas Persona (Glass) -->
         <TextView
             android:id="@+id/tvNotesTitle"
+            style="@style/TextAppearance.SIAC.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
             android:text="@string/profile_notes_title"
-            style="@style/TextAppearance.SIAC.Title"
             android:textSize="20sp"
-            android:layout_marginTop="32dp"
+            android:textColor="@color/primary_light"
+            android:fontFamily="sans-serif-medium"
             app:layout_constraintTop_toBottomOf="@id/btnTestEmergencySms"
             app:layout_constraintStart_toStartOf="parent" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardNotes"
             style="@style/Widget.SIAC.Card.Glass"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:layout_constraintTop_toBottomOf="@id/tvNotesTitle">
+            android:layout_marginTop="14dp"
+            android:backgroundTint="@color/surface"
+            app:layout_constraintTop_toBottomOf="@id/tvNotesTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
             <TextView
                 android:id="@+id/tvMedicalNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="20dp"
+                android:minHeight="100dp"
                 android:text="@string/profile_notes_placeholder"
                 android:textColor="@color/text_secondary"
-                android:minHeight="100dp" />
-            <!-- Map tvNotes to tvMedicalNote for compatibility -->
-            <TextView android:id="@+id/tvNotes" android:layout_width="0dp" android:layout_height="0dp" />
+                android:textSize="14sp"
+                android:fontFamily="sans-serif" />
+
+            <TextView
+                android:id="@+id/tvNotes"
+                android:layout_width="0dp"
+                android:layout_height="0dp" />
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEditProfile"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="@color/primary"
             android:text="@string/profile_edit_profile"
-            android:textSize="18sp"
+            android:textColor="@color/text_white"
+            android:textSize="16sp"
             android:textStyle="bold"
-            app:cornerRadius="32dp"
-            android:layout_marginTop="48dp"
-            android:layout_marginBottom="48dp"
-
+            app:cornerRadius="30dp"
             app:layout_constraintTop_toBottomOf="@id/cardNotes"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/tvAccountSection"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08"
+            android:text="@string/profile_account_section"
+            android:textAllCaps="true"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            app:layout_constraintTop_toBottomOf="@id/btnEditProfile"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogout"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="28dp"
+            android:backgroundTint="@android:color/transparent"
+            android:text="@string/settings_logout"
+            android:textColor="@color/status_critica_start"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            android:textStyle="normal"
+            style="@style/Widget.Material3.Button.TextButton"
+            app:layout_constraintTop_toBottomOf="@id/tvAccountSection"
             app:layout_constraintBottom_toBottomOf="parent"
-            android:backgroundTint="@color/primary_light" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

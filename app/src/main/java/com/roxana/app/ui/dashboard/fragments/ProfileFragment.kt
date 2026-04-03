@@ -24,6 +24,7 @@ import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
+import com.google.firebase.auth.FirebaseAuth
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -39,6 +40,8 @@ import com.roxana.app.data.repository.EmergencyNotificationRepository
 import com.roxana.app.data.session.SessionManager
 import com.roxana.app.databinding.FragmentProfileBinding
 import com.roxana.app.ui.animation.playScreenEnterAnimation
+import com.roxana.app.ui.auth.LoginActivity
+import com.roxana.app.ui.animation.applyCloseTransition
 import kotlinx.coroutines.launch
 import android.content.pm.PackageManager
 import android.telephony.SmsManager
@@ -150,6 +153,10 @@ class ProfileFragment : Fragment() {
             mostrarDialogoEditarPerfil()
         }
 
+        binding.btnLogout.setOnClickListener {
+            cerrarSesion()
+        }
+
         binding.btnEditMedical.setOnClickListener {
             mostrarDialogoEditarDatosMedicos()
         }
@@ -184,19 +191,47 @@ class ProfileFragment : Fragment() {
     private fun cargarDatosPerfil() {
         viewLifecycleOwner.lifecycleScope.launch {
             val userId = sessionManager.getUserId().orEmpty()
+            val fallbackEmail = sessionManager.getUserEmail().orEmpty()
+            val fallbackName = sessionManager.getUserName().orEmpty()
+            val fallbackLastName = sessionManager.getUserLastName().orEmpty()
 
             if (userId.isNotEmpty()) {
                 currentUserId = userId
 
+                val localFullName = listOf(fallbackName, fallbackLastName)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" ")
+                    .trim()
+
+                if (localFullName.isNotBlank()) {
+                    val binding = _binding ?: return@launch
+                    binding.tvUserName.text = localFullName
+                    binding.tvUserEmail.text = fallbackEmail.ifBlank { getString(R.string.profile_user_email_placeholder) }
+                }
+
                 val usuario = profileRepository.getProfile()
                 if (usuario != null) {
                     val binding = _binding ?: return@launch
-                    currentName = usuario.name
-                    currentLastName = usuario.last_name
+                    currentName = usuario.name.ifBlank { fallbackName }
+                    currentLastName = usuario.last_name.ifBlank { fallbackLastName }
 
-                    binding.tvUserName.text = "${usuario.name} ${usuario.last_name}".trim()
-                    binding.tvUserEmail.text = usuario.email
+                    sessionManager.saveUserProfile(
+                        currentName.ifBlank { getString(R.string.profile_user_name_placeholder) },
+                        currentLastName,
+                        usuario.email.ifBlank { fallbackEmail }
+                    )
+
+                    binding.tvUserName.text = "${currentName} ${currentLastName}".trim().ifBlank { fallbackName.ifBlank { getString(R.string.profile_user_name_placeholder) } }
+                    binding.tvUserEmail.text = usuario.email.ifBlank { fallbackEmail.ifBlank { getString(R.string.profile_user_email_placeholder) } }
                     usuario.photo_url?.takeIf { it.isNotBlank() }?.let { renderProfilePhoto(it) }
+                } else {
+                    val binding = _binding ?: return@launch
+                    val localName = listOf(fallbackName, fallbackLastName)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" ")
+                        .trim()
+                    binding.tvUserName.text = localName.ifBlank { getString(R.string.profile_user_name_placeholder) }
+                    binding.tvUserEmail.text = fallbackEmail.ifBlank { getString(R.string.profile_user_email_placeholder) }
                 }
 
                 cargarDatosMedicos()
@@ -337,6 +372,15 @@ class ProfileFragment : Fragment() {
         }
 
         dialog.show()
+    }
+
+    private fun cerrarSesion() {
+        FirebaseAuth.getInstance().signOut()
+        sessionManager.clearSession()
+
+        startActivity(Intent(requireContext(), LoginActivity::class.java))
+        requireActivity().finish()
+        requireActivity().applyCloseTransition()
     }
 
     private fun mostrarDialogoCambiarFoto() {
@@ -690,6 +734,8 @@ class ProfileFragment : Fragment() {
     }
 
     private fun requestCurrentLocationAndSendTestSms() {
+        if (!isAdded || _binding == null) return
+
         val priority = if (ContextCompat.checkSelfPermission(
                 requireContext(),
                 android.Manifest.permission.ACCESS_FINE_LOCATION
@@ -702,30 +748,36 @@ class ProfileFragment : Fragment() {
 
         fusedLocationClient.getCurrentLocation(priority, null)
             .addOnSuccessListener { location ->
+                if (!isAdded || _binding == null) return@addOnSuccessListener
                 if (location != null) {
                     saveLastLocation(location.latitude, location.longitude)
                     sendTestSms(location)
                 } else {
                     fusedLocationClient.lastLocation
                         .addOnSuccessListener { lastLocation ->
+                            if (!isAdded || _binding == null) return@addOnSuccessListener
                             if (lastLocation != null) {
                                 saveLastLocation(lastLocation.latitude, lastLocation.longitude)
                             }
                             sendTestSms(lastLocation)
                         }
                         .addOnFailureListener {
+                            if (!isAdded || _binding == null) return@addOnFailureListener
                             sendTestSms(null)
                         }
                 }
             }
             .addOnFailureListener {
+                if (!isAdded || _binding == null) return@addOnFailureListener
                 sendTestSms(null)
             }
     }
 
     private fun sendTestSms(location: Location?) {
+        val safeContext = context ?: return
+
         if (currentUserId.isBlank()) {
-            Toast.makeText(requireContext(), getString(R.string.profile_no_active_session), Toast.LENGTH_SHORT).show()
+            Toast.makeText(safeContext, getString(R.string.profile_no_active_session), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -736,7 +788,7 @@ class ProfileFragment : Fragment() {
         }
 
         if (contactos.isEmpty()) {
-            Toast.makeText(requireContext(), getString(R.string.profile_no_emergency_contacts), Toast.LENGTH_SHORT).show()
+            Toast.makeText(safeContext, getString(R.string.profile_no_emergency_contacts), Toast.LENGTH_SHORT).show()
             return
         }
 

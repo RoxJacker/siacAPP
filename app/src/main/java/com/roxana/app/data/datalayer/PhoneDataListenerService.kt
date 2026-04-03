@@ -34,6 +34,8 @@ import com.roxana.app.data.datalayer.DataLayerConstants.PATH_SENSOR_COMBINED
 import com.roxana.app.data.datalayer.DataLayerConstants.PATH_USER_OK
 import com.roxana.app.data.repository.ContactRepository
 import com.roxana.app.data.repository.MedicalDataRepository
+import com.roxana.app.data.remote.CriticalAlertEmailRepository
+import com.roxana.app.data.session.SessionManager
 import android.telephony.SmsManager
 import android.content.BroadcastReceiver
 // No import android.app.Activity here to avoid ambiguity
@@ -43,6 +45,11 @@ import com.roxana.app.ui.dashboard.DashboardActivity
 import com.roxana.app.data.models.EmergencyContact
 import android.os.Handler
 import android.os.Looper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Servicio que escucha mensajes y datos enviados desde el Galaxy Watch 6.
@@ -62,8 +69,11 @@ class PhoneDataListenerService : WearableListenerService() {
     private val alertNotificationId = 3101
     private val contactRepository = ContactRepository()
     private val medicalDataRepository = MedicalDataRepository()
-    private var lastFatigueSmsAt = 0L
-    private var lastFatigueSmsLevel: String? = null
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private lateinit var sessionManager: SessionManager
+    private lateinit var criticalAlertEmailRepository: CriticalAlertEmailRepository
+    private var lastCriticalEmailAt = 0L
+    private var lastCriticalEmailLevel: String? = null
 
     /**
      * Se llama cuando llega un MENSAJE desde el reloj.
@@ -146,6 +156,17 @@ class PhoneDataListenerService : WearableListenerService() {
         sendBroadcast(intent)
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        sessionManager = SessionManager(this)
+        criticalAlertEmailRepository = CriticalAlertEmailRepository(sessionManager)
+    }
+
+    override fun onDestroy() {
+        serviceScope.cancel()
+        super.onDestroy()
+    }
+
 
     // ========== MANEJADORES DE DATOS DE SENSORES ==========
 
@@ -226,6 +247,7 @@ class PhoneDataListenerService : WearableListenerService() {
 
             // Si el nivel es crítico, solo realizar llamada de emergencia (NO enviar SMS)
             if (fatigueLevel == "critica") {
+                maybeSendCriticalEmail(hr, timestamp)
                 val now = System.currentTimeMillis()
                 if (!llamadaRealizada || (now - ultimaLlamadaTimestamp > 5 * 60 * 1000)) {
                     Log.w(TAG, "¡Nivel de fatiga crítico detectado! Realizando llamada de emergencia...")
@@ -275,6 +297,10 @@ class PhoneDataListenerService : WearableListenerService() {
 
             showFatigueNotification(alertLevel, hr)
 
+            if (alertLevel == "critica") {
+                maybeSendCriticalEmail(hr, timestamp)
+            }
+
             // Ya no enviar SMS aquí, solo desde handleCombinedSensorData para evitar duplicados
             // maybeSendFatigueSms(alertLevel, hr)
 
@@ -299,6 +325,33 @@ class PhoneDataListenerService : WearableListenerService() {
         //     val reason = "fatiga critica"
         //     enviarSmsEmergencia("Fatiga detectada ($reason). HR: $hr")
         // }
+    }
+
+    private fun maybeSendCriticalEmail(heartRate: Int, timestamp: Long) {
+        val now = System.currentTimeMillis()
+        if (lastCriticalEmailLevel == "critica" && now - lastCriticalEmailAt < 5 * 60 * 1000L) {
+            Log.i(TAG, "Correo critico omitido por cooldown")
+            return
+        }
+
+        lastCriticalEmailAt = now
+        lastCriticalEmailLevel = "critica"
+
+        val location = readLastLocation()
+        serviceScope.launch {
+            val sent = criticalAlertEmailRepository.sendCriticalAlertEmail(
+                heartRate = heartRate,
+                latitude = location?.first,
+                longitude = location?.second,
+                timestamp = timestamp
+            )
+
+            if (sent) {
+                Log.i(TAG, "Correo de alerta critica enviado")
+            } else {
+                Log.w(TAG, "No se pudo enviar el correo de alerta critica")
+            }
+        }
     }
 
     private fun showFatigueNotification(level: String, hr: Int) {
@@ -570,6 +623,8 @@ class PhoneDataListenerService : WearableListenerService() {
         // Reiniciar flag de llamada para permitir futuras llamadas si vuelve a estar crítico
         llamadaRealizada = false
         ultimaLlamadaTimestamp = 0L
+        lastCriticalEmailAt = 0L
+        lastCriticalEmailLevel = null
     }
 
     /**
@@ -580,5 +635,7 @@ class PhoneDataListenerService : WearableListenerService() {
 
         val intent = Intent("com.roxana.app.ACTION_ALERT_CANCELLED")
         sendBroadcast(intent)
+        lastCriticalEmailAt = 0L
+        lastCriticalEmailLevel = null
     }
 }

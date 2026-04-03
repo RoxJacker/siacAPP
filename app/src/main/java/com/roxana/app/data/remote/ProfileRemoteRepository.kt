@@ -27,6 +27,16 @@ class ProfileRemoteRepository(private val sessionManager: SessionManager) {
         }
     }
 
+    suspend fun deleteProfile(): Boolean {
+        return try {
+            api.deleteProfile()
+            true
+        } catch (e: Exception) {
+            Log.e(tag, "Error deleteProfile: ${e.message}", e)
+            false
+        }
+    }
+
     suspend fun getMedical(): MedicalDataDto? {
         return try {
             api.getMedical()

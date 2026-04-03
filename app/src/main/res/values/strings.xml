@@ -4,7 +4,7 @@
     <string name="forgot_password_message">Ingresa tu correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.</string>
     <string name="forgot_password_email_hint">Correo electrónico</string>
     <string name="forgot_password_send">Enviar instrucciones</string>
-    <string name="forgot_password_success">Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.</string>
+    <string name="forgot_password_success">Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña. Revisa Spam o No deseado.</string>
     <string name="forgot_password_error">Ocurrió un error al solicitar el restablecimiento. Intenta de nuevo.</string>
     <string name="register_error_name_length">El nombre debe tener entre %1$d y %2$d letras</string>
     <string name="register_error_last_name_length">El apellido debe tener entre %1$d y %2$d letras</string>
@@ -96,7 +96,7 @@
 
     <string name="profile_photo_desc">Foto de perfil</string>
     <string name="profile_change_photo">📷 Cambiar foto</string>
-    <string name="profile_user_name_placeholder">Usuario SIAC</string>
+    <string name="profile_user_name_placeholder">Usuario</string>
     <string name="profile_user_email_placeholder">usuario@siac.com</string>
     <string name="profile_medical_title">Datos Médicos</string>
     <string name="profile_blood_type_label">Tipo de sangre</string>
@@ -115,6 +115,7 @@
     <string name="profile_doctor_label">Médico</string>
     <string name="profile_no_record">Sin registro</string>
     <string name="profile_phone_doctor_label">Teléfono médico</string>
+        <string name="profile_account_section">Cuenta</string>
     <string name="profile_edit_medical">Editar datos médicos</string>
     <string name="profile_notes_title">📝 Notas Personales</string>
     <string name="profile_notes_placeholder">Sin notas. Toca para agregar.</string>
@@ -152,6 +153,11 @@
     <string name="settings_about_description">Sistema Inteligente de\nAsistencia en Conducción</string>
     <string name="settings_version">Versión 1.0.0</string>
     <string name="settings_logout">Cerrar Sesión</string>
+    <string name="settings_delete_account">Eliminar cuenta</string>
+    <string name="settings_delete_account_title">Eliminar cuenta</string>
+    <string name="settings_delete_account_message">Esta acción eliminará tu cuenta de Firebase y tu perfil de MongoDB. No se puede deshacer.</string>
+    <string name="settings_delete_account_success">Cuenta eliminada correctamente</string>
+    <string name="settings_delete_account_error">No se pudo eliminar la cuenta</string>
 
     <string name="map_title">📍 Ubicación</string>
     <string name="map_current_location">Ubicación Actual</string>
@@ -330,4 +336,21 @@
     <string name="profile_contact_delete_message">¿Seguro que deseas eliminar este contacto?</string>
     <string name="profile_contact_deleted">Contacto eliminado</string>
     <string name="profile_delete_error">No se pudo eliminar</string>
+
+    <!-- Pantalla de restablecimiento de contraseña -->
+    <string name="reset_password_title">Restablecer acceso</string>
+    <string name="reset_password_message">Ingresa el código del enlace y crea una nueva contraseña.</string>
+    <string name="reset_password_token_hint">Código de restablecimiento</string>
+    <string name="reset_password_new_password_hint">Nueva contraseña</string>
+    <string name="reset_password_confirm_password_hint">Confirmar contraseña</string>
+    <string name="reset_password_button">Restablecer acceso</string>
+    <string name="reset_password_button_loading">Restableciendo...</string>
+    <string name="reset_password_success">Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión.</string>
+    <string name="reset_password_error">No se pudo restablecer. Intenta más tarde.</string>
+    <string name="reset_password_token_required">Ingresa el código de restablecimiento</string>
+    <string name="reset_password_password_min">La nueva contraseña debe tener al menos 6 caracteres</string>
+    <string name="reset_password_password_mismatch">Las contraseñas no coinciden</string>
+    <string name="reset_password_back_to_login">Volver al inicio de sesión</string>
+    <string name="reset_password_invalid_token">El código es inválido o expiró. Solicita uno nuevo.</string>
+    <string name="reset_password_hint_chip">Busca el código después de "token="</string>
 </resources>
